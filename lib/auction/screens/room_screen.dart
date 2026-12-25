@@ -1,6 +1,8 @@
 /// The root of one auction. What it shows follows who is reading and the state.
 library;
 
+import '../../feedback/room_cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/auction_ui.dart';
@@ -35,11 +37,20 @@ class _RoomScreenState extends State<RoomScreen> {
     poll: widget.poll,
   )..start();
 
+  late final RoomCues _cues = RoomCues(_room);
+
   /// What the screens above this one were opened from.
   String? _stage;
 
   @override
+  void initState() {
+    super.initState();
+    _cues; // Listens from the first load.
+  }
+
+  @override
   void dispose() {
+    _cues.dispose();
     _room.dispose();
     super.dispose();
   }

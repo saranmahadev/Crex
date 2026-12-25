@@ -1,6 +1,9 @@
 /// The auctioneer during the auction: the block, the controls and the lists.
 library;
 
+import '../../feedback/sound_button.dart';
+import '../../feedback/cues.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
@@ -37,11 +40,17 @@ class ConsoleScreen extends StatelessWidget {
           if (s.accelerated) 'Accelerated round',
           if (s.paused) 'Paused',
         ].join(' · '),
-        trailing: IconButton(
-          tooltip: 'Results so far',
-          color: AppColors.surface,
-          icon: const Icon(Icons.leaderboard_outlined),
-          onPressed: () => push(context, ResultsScreen(controller: c)),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SoundButton(),
+            IconButton(
+              tooltip: 'Results so far',
+              color: AppColors.surface,
+              icon: const Icon(Icons.leaderboard_outlined),
+              onPressed: () => push(context, ResultsScreen(controller: c)),
+            ),
+          ],
         ),
         footer: [
           Countdown(
@@ -161,11 +170,15 @@ class ConsoleScreen extends StatelessWidget {
         ? null
         : ActionButton(
             'Sold to ${leader.name}',
-            onPressed: () => _confirmSale(context, s, lot, leader),
+            onPressed: () {
+              Cues.instance.tap();
+              _confirmSale(context, s, lot, leader);
+            },
           );
     final unsold = ActionButton.plain(
       'Unsold',
       onPressed: () async {
+        Cues.instance.tap();
         if (lot.hasLeader &&
             !await confirm(
               context,
@@ -182,7 +195,10 @@ class ConsoleScreen extends StatelessWidget {
     );
     final hold = ActionButton.plain(
       'Hold',
-      onPressed: () => act(context, c, 'hold_lot', {'lot': lot.id}),
+      onPressed: () {
+        Cues.instance.tap();
+        act(context, c, 'hold_lot', {'lot': lot.id});
+      },
     );
     if (timeUp) {
       return [
@@ -256,7 +272,10 @@ class ConsoleScreen extends StatelessWidget {
         ]),
         ActionButton(
           'Confirm sold',
-          onPressed: () => Navigator.pop(sheet, true),
+          onPressed: () {
+            Cues.instance.tap();
+            Navigator.pop(sheet, true);
+          },
         ),
         ActionButton.plain(
           'Not yet',

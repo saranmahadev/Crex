@@ -92,7 +92,7 @@ const _groups = <String, List<_Field>>{
     ),
     _Field('open_seconds', 'Seconds for the first bid', _Kind.number),
     _Field('bid_seconds', 'Seconds after each bid', _Kind.number),
-    _Field('alert', 'Sound and vibration near the end', _Kind.toggle),
+    _Field('speaker_only', 'Room sounds from your phone only', _Kind.toggle),
     _Field('auto_next', 'Put up the next player automatically', _Kind.toggle),
   ],
   'Right to Match and retention': [

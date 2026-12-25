@@ -1,6 +1,8 @@
 /// Before the auction: the auctioneer's lobby and the team's waiting room.
 library;
 
+import '../../feedback/sound_button.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
@@ -51,6 +53,7 @@ class LobbyScreen extends StatelessWidget {
     final warnings = _warnings;
     return AppPage(
       title: s.name,
+      trailing: const SoundButton(),
       subtitle:
           'Lobby · ${plural(s.teams.length, 'team')} · ${plural(s.players.length, 'player')}',
       footer: [
@@ -497,9 +500,14 @@ class TeamLobbyScreen extends StatelessWidget {
     return AppPage(
       title: mine?.name ?? s.name,
       subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
-      trailing: mine?.purse == null
-          ? null
-          : CpAmount(mine!.purse!, size: 18, color: AppColors.accent),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (mine?.purse != null)
+            CpAmount(mine!.purse!, size: 18, color: AppColors.accent),
+          const SoundButton(),
+        ],
+      ),
       footer: [
         ButtonRow([
           ActionButton.plain(

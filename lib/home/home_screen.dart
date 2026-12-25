@@ -1,3 +1,5 @@
+import '../feedback/sound_button.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../auction/data/auction_repository.dart';
@@ -89,10 +91,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) => AppPage(
     title: widget.user.name,
     subtitle: widget.user.email,
-    trailing: Avatar(
-      initialsOf(widget.user.name),
-      size: 44,
-      colour: AppColors.accent,
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SoundButton(),
+        Avatar(
+          initialsOf(widget.user.name),
+          size: 44,
+          colour: AppColors.accent,
+        ),
+      ],
     ),
     body: RefreshIndicator(
       onRefresh: _load,

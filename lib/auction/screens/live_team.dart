@@ -1,9 +1,11 @@
 /// A team or watcher during the auction. The bid bar stays put; tabs change.
 library;
 
+import '../../feedback/sound_button.dart';
+import '../../feedback/cues.dart';
+
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
@@ -36,7 +38,6 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
   String? _wasLeading;
   Set<String>? _squad;
   String? _seenLot;
-  int? _buzzed;
 
   /// The newest result already announced.
   int? _result;
@@ -61,18 +62,15 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     final s = c.snapshot;
     if (s == null || s.myTeamId == null) return;
     final lot = s.openLot;
-    final buzz = s.rules.on('alert');
     if (_wasLeading != null &&
         lot?.id == _wasLeading &&
         lot?.leader != s.myTeamId) {
-      if (buzz) _alarm();
       _later('You were outbid');
     }
     _wasLeading = lot?.leader == s.myTeamId ? lot?.id : null;
     if (lot != null && lot.id != _seenLot) {
       _armed = null;
       if (_seenLot != null && (s.plans[lot.player]?.starred ?? false)) {
-        if (buzz) _alarm();
         _later('A player you starred is up');
       }
       _seenLot = lot.id;
@@ -94,11 +92,6 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     }
   }
 
-  void _alarm() {
-    unawaited(HapticFeedback.heavyImpact());
-    unawaited(Chime.instance.play());
-  }
-
   void _later(String message) =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) toast(context, message);
@@ -114,17 +107,8 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     ],
   );
 
-  void _tick(int left) {
-    if (left <= 5 &&
-        left != _buzzed &&
-        c.snapshot!.rules.on('alert') &&
-        c.snapshot!.canBid) {
-      _buzzed = left;
-      unawaited(HapticFeedback.selectionClick());
-    }
-  }
-
   Future<void> _bid(Lot lot, int amount) async {
+    Cues.instance.tap();
     if (c.snapshot!.rules.on('confirm_bid') && _armed != amount) {
       setState(() => _armed = amount);
       return;
@@ -142,9 +126,7 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
       return AppPage(
         title: team?.name ?? s.name,
         subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
-        trailing: team?.purse == null
-            ? null
-            : CpAmount(team!.purse!, size: 18, color: AppColors.accent),
+        trailing: _trailing(team),
         tabs: Segments(
           options: const {
             _Tab.now: 'Now',
@@ -204,6 +186,15 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
         },
       );
     },
+  );
+
+  Widget _trailing(Team? team) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (team?.purse != null)
+        CpAmount(team!.purse!, size: 18, color: AppColors.accent),
+      const SoundButton(),
+    ],
   );
 
   Widget _list(List<Widget> children) =>
@@ -319,7 +310,7 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
           PlayerProfileScreen(controller: c, playerId: player.id),
         ),
       ),
-      PriceCard(controller: c, snapshot: s, onTick: _tick),
+      PriceCard(controller: c, snapshot: s),
       if (target != null && lot.nextAmount > target)
         Callout(
           'Past your target of ${formatCp(target)}',

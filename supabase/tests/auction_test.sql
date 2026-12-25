@@ -40,6 +40,10 @@ select pg_temp.ok(pg_temp.snap(:'room') -> 'rules' -> 'base_prices'
   = '[3000000,4000000,5000000,7500000,10000000,12500000,15000000,20000000]'::jsonb, 'RULE-3 defaults');
 select pg_temp.ok((pg_temp.snap(:'room') -> 'rules' ->> 'open_seconds')::int = 30
   and (pg_temp.snap(:'room') -> 'rules' ->> 'bid_seconds')::int = 15, 'RULE-5 defaults');
+select pg_temp.ok(pg_temp.snap(:'room') -> 'rules' ->> 'speaker_only' = 'false', 'FX-5 off to start');
+select public.save_rules(:'room', '{"speaker_only":true}');
+select pg_temp.ok(pg_temp.snap(:'room') -> 'rules' ->> 'speaker_only' = 'true', 'FX-5 saved');
+select public.save_rules(:'room', '{"speaker_only":false}');
 select pg_temp.snap(:'room') -> 'room' ->> 'code' as code \gset
 select pg_temp.ok(:'code' ~ '^CRX[A-Z0-9]{5}$', 'ROOM-1 code');
 

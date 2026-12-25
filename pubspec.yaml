@@ -68,7 +68,7 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/crex-players-template.xlsx
-    - assets/sounds/alert.wav
+    - assets/sounds/
 
   fonts:
     - family: Inter

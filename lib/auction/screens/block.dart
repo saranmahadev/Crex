@@ -86,14 +86,10 @@ class PriceCard extends StatelessWidget {
     super.key,
     required this.controller,
     required this.snapshot,
-    this.onTick,
   });
 
   final RoomController controller;
   final Snapshot snapshot;
-
-  /// Called as the clock runs, with whole seconds left.
-  final ValueChanged<int>? onTick;
 
   @override
   Widget build(BuildContext context) {
@@ -170,9 +166,6 @@ class PriceCard extends StatelessWidget {
                       },
                     )
                   : ('·', 'waiting');
-              if (left != null && left > Duration.zero) {
-                onTick?.call(seconds(left));
-              }
               final urgent = left != null && left.inSeconds < 5;
               return Semantics(
                 label: '$big $small',

@@ -1,22 +1,16 @@
-import 'package:crex/auction/screens/common.dart';
 import 'package:crex/auction/screens/entry_screens.dart';
 import 'package:crex/auction/screens/room_screen.dart';
 import 'package:crex/design/app_theme.dart';
+import 'package:crex/feedback/cues.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_auction_repository.dart';
+import '../support/fake_cues.dart';
 import '../support/room_data.dart';
 
 late FakeAuctionRepository repo;
-
-class FakeChime extends Chime {
-  int played = 0;
-
-  @override
-  Future<void> play() async => played++;
-}
 
 Future<void> show(WidgetTester tester, Widget screen) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -62,13 +56,12 @@ void main() {
   testWidgets(
     'BID-3 BID-13 SALE-9 a team is told when it is outbid or a star is up',
     (tester) async {
-      final chime = FakeChime();
-      Chime.instance = chime;
+      final heard = FakeCues();
+      Cues.instance = heard.cues;
       Map<String, dynamic> at(Map<String, dynamic> up) => room(
         as: 'owner',
         status: 'live',
         openLot: up,
-        change: {'alert': true},
         plans: [
           {'player': 'p2', 'starred': true},
         ],
@@ -77,11 +70,12 @@ void main() {
       repo.change(at(lot(price: 25000000, leader: 't2', next: 27500000)));
       await settle(tester);
       expect(find.text('You were outbid'), findsOneWidget);
+      heard.now = heard.now.add(const Duration(seconds: 2));
       repo.change(at(lot()..addAll({'id': 'lot2', 'player': 'p2'})));
       await tester.pump(const Duration(seconds: 5));
       await settle(tester);
       expect(find.text('A player you starred is up'), findsOneWidget);
-      expect(chime.played, 2);
+      expect(heard.sounds, ['outbid', 'starred']);
     },
   );
 
