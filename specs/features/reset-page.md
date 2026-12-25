@@ -8,3 +8,4 @@
 - [x] WEB-4 A valid password is saved, every session is signed out, and the page says to log in from the app.
 - [x] WEB-5 A refused password, no connection or too many attempts show a clear message and allow a retry.
 - [x] WEB-6 A request in progress cannot be sent twice.
+- [ ] WEB-7 The site builds from settings pasted with stray spaces, line breaks, a trailing slash or an API path, and names the setting that is still wrong.
