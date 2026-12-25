@@ -13,8 +13,8 @@
 |---|---|---|
 | Secret | `CLOUDFLARE_API_TOKEN` | the token |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | your account ID |
-| Variable | `SUPABASE_URL` | the project URL |
-| Variable | `SUPABASE_PUBLISHABLE_KEY` | the publishable key, never the secret key |
+| Variable or secret | `SUPABASE_URL` | the project URL |
+| Variable or secret | `SUPABASE_PUBLISHABLE_KEY` | the publishable key, never the secret key |
 | Variable | `CLOUDFLARE_PAGES_PROJECT` | optional, default `crex-site` |
 
 3. After the first deploy, in Supabase under Authentication, URL Configuration: set **Site URL** to `https://YOUR-SITE.pages.dev/reset/` and add the same address under **Redirect URLs**.
