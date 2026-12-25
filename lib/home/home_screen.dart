@@ -138,18 +138,37 @@ class _ComingNext extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 6,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontFamily: AppFonts.display,
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-          ),
+        Row(
+          spacing: 8,
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: AppFonts.display,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: const ShapeDecoration(
+                color: AppColors.background,
+                shape: StadiumBorder(),
+              ),
+              child: const Text(
+                'Coming next',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.muted,
+                ),
+              ),
+            ),
+          ],
         ),
-        Text(
-          '$description Coming next.',
-          style: const TextStyle(color: AppColors.muted),
-        ),
+        Text(description, style: const TextStyle(color: AppColors.muted)),
       ],
     ),
   );
