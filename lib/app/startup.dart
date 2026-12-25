@@ -50,7 +50,7 @@ class _Loading extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 20,
           children: [
-            const BallMark(size: 96),
+            const BrandMark(size: 96),
             Text(
               failed
                   ? 'Crex could not start. Close the app and open it again.'
