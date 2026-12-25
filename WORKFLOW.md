@@ -25,7 +25,7 @@ If code has to differ from a spec or design, change that first. They never disag
 
 ## Gate
 
-`scripts/gate.sh` is the one list of checks. CI runs the same script.
+`scripts/gate.sh` is the one list of checks. It runs locally before every push.
 
 1. Format
 2. Analyze, with no issues
@@ -38,10 +38,14 @@ A phase closes when its gate passes, a debug APK builds, `ROADMAP.md` and `CHANG
 
 ## Git
 
-- Work on a branch. `master` is reached through a pull request that passes CI.
+- Work on a branch. `master` is reached through a pull request, after the gate passes.
 - Conventional commits: `type(scope): summary`, 72 characters or fewer.
 - A `test:` commit may fail. Every `feat:` commit passes the gate.
 - Never commit keys or `.env` files.
+
+## Automation
+
+GitHub Actions only deploys the web site. Automated app checks and APK builds wait until releases are stable.
 
 ## Decisions
 

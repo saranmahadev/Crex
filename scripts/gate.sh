@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The checks every change must pass. CI runs this same file.
+# The checks every change must pass. Run it before every push.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 dart format --set-exit-if-changed lib test tool
