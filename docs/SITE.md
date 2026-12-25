@@ -3,7 +3,7 @@
 `site/` is a static site on Cloudflare Pages. It holds the password reset page. Add new pages under `site/public/`.
 
 ## Deploys
-`.github/workflows/deploy-site.yml` tests, builds and deploys when a change to the site reaches `main`. It can also be run by hand from the Actions tab.
+`.github/workflows/deploy-site.yml` tests, builds and deploys when a change to the site reaches `master`. It can also be run by hand from the Actions tab.
 
 ## One-time setup
 1. Cloudflare: create an API token with the **Account, Cloudflare Pages, Edit** permission, and note your account ID.

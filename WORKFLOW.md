@@ -38,7 +38,7 @@ A phase closes when its gate passes, a debug APK builds, `ROADMAP.md` and `CHANG
 
 ## Git
 
-- Work on a branch. `main` is reached through a pull request that passes CI.
+- Work on a branch. `master` is reached through a pull request that passes CI.
 - Conventional commits: `type(scope): summary`, 72 characters or fewer.
 - A `test:` commit may fail. Every `feat:` commit passes the gate.
 - Never commit keys or `.env` files.
