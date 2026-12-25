@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join with a code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B1F17}a:hover{color:#172B22}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #6FA32A;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;display:flex;flex-direction:column;background:#F4F6F2;font-family:Inter,sans-serif;color:#0B1F17">
+<div style="background:#0B1F17;padding:28px 20px 20px;border-radius:0 0 28px 28px;flex:none"><div style="display:flex;align-items:center;gap:8px;"><a href="Main.dc.html" aria-label="Back" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;margin-left:-10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div style="display:flex;flex-direction:column;gap:3px;flex:1;min-width:0"><span style="font-family:'Space Grotesk', sans-serif;font-size:24px;font-weight:700;color:#fff;line-height:1.15">Join an auction</span><span style="font-size:13px;font-weight:500;color:#AFC3B7;">Ask the auctioneer for the code</span></div></div></div>
+<div style="flex:1;min-height:0;overflow:hidden;padding:16px 20px"><div style="display:flex;flex-direction:column;gap:12px;"><div style="display:flex;flex-direction:column;gap:6px;"><label for="c" style="font-size:13px;font-weight:700;color:#0B1F17">Joining code</label><input id="c" value="CRX 7K4Q" style="height:50px;box-sizing:border-box;border:1.5px solid #C3CDC0;border-radius:14px;background:#fff;padding:0 14px;font:500 16px Inter,sans-serif;color:#0B1F17;width:100%"></div><div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:700;color:#0B1F17;">Join as</span><div style="display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #C3CDC0;border-radius:16px;padding:3px"><button style="flex:1;min-height:44px;border:0;border-radius:12px;font:700 13px Inter,sans-serif;background:#0B1F17;color:#fff">Team owner</button><button style="flex:1;min-height:44px;border:0;border-radius:12px;font:700 13px Inter,sans-serif;background:transparent;color:#50625A">Watcher</button></div></div><div style="display:flex;flex-direction:column;gap:6px;"><label for="tm" style="font-size:13px;font-weight:700;color:#0B1F17">Your team name</label><input id="tm" value="Sethi Strikers" style="height:50px;box-sizing:border-box;border:1.5px solid #C3CDC0;border-radius:14px;background:#fff;padding:0 14px;font:500 16px Inter,sans-serif;color:#0B1F17;width:100%"></div><div style="display:flex;flex-direction:column;gap:6px;"><label for="s" style="font-size:13px;font-weight:700;color:#0B1F17">Short code (3 letters)</label><input id="s" value="SST" style="height:50px;box-sizing:border-box;border:1.5px solid #C3CDC0;border-radius:14px;background:#fff;padding:0 14px;font:500 16px Inter,sans-serif;color:#0B1F17;width:100%"></div><div style="display:flex;flex-direction:column;gap:6px;"><span style="font-size:13px;font-weight:700;color:#0B1F17;">Team colour</span><div style="display:flex;align-items:center;gap:10px;"><button aria-label="Lime" style="width:44px;height:44px;border-radius:14px;background:#B7F34A;border:3px solid #0B1F17"></button><button aria-label="Blue" style="width:44px;height:44px;border-radius:14px;background:#3B82C4;border:0"></button><button aria-label="Orange" style="width:44px;height:44px;border-radius:14px;background:#E8893A;border:0"></button><button aria-label="Purple" style="width:44px;height:44px;border-radius:14px;background:#7A5CC0;border:0"></button><button aria-label="Red" style="width:44px;height:44px;border-radius:14px;background:#C4453B;border:0"></button></div></div><span style="font-size:13px;font-weight:500;color:#50625A;">One bidding phone per team.</span></div></div>
+<div style="padding:10px 20px 22px;flex:none"><div style="display:flex;flex-direction:column;gap:10px;"><a href="Waiting.dc.html" style="background:#B7F34A;color:#0B1F17;border:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:0 14px;box-sizing:border-box;border-radius:16px;font:700 16px Inter,sans-serif;text-decoration:none;">Ask to join</a></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
