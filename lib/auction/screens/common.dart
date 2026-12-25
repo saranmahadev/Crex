@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,6 +44,21 @@ Future<T?> push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
 
 String plural(int n, String word) => '$n ${n == 1 ? word : '${word}s'}';
+
+/// The alert sound, replaced in tests.
+class Chime {
+  static Chime instance = Chime();
+
+  AudioPlayer? _player;
+
+  Future<void> play() async {
+    try {
+      await (_player ??= AudioPlayer()).play(AssetSource('sounds/alert.wav'));
+    } catch (_) {
+      // A phone that cannot play it still vibrates and shows the message.
+    }
+  }
+}
 
 /// Rebuilds with the room. Leaves the screen if the reader loses access.
 class RoomView extends StatelessWidget {

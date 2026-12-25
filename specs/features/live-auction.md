@@ -21,7 +21,7 @@ Tests cover the database rules and the screens against a stand-in server. `[?]` 
 ## Team owner
 - [x] BID-1 The player: name, photo or initials, role, style, flags, set, base price, previous team and stats.
 - [x] BID-2 The bidding: price, leading team, clock or hammer call, next amount and bid history.
-- [ ] BID-3 Your standing: leading, outbid or not bidding, with sound and vibration when outbid. Open: vibration only, no sound yet.
+- [?] BID-3 Your standing: leading, outbid or not bidding, with sound and vibration when outbid.
 - [x] BID-4 Why you cannot bid: purse, squad full, foreign limit, reserve, frozen or paused.
 - [x] BID-5 Your limits: purse, maximum bid, slots left, foreign and role counts.
 - [x] BID-7 My squad: players, prices, how each was got, role balance and what is still needed.

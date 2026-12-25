@@ -65,14 +65,14 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     if (_wasLeading != null &&
         lot?.id == _wasLeading &&
         lot?.leader != s.myTeamId) {
-      if (buzz) unawaited(HapticFeedback.heavyImpact());
+      if (buzz) _alarm();
       _later('You were outbid');
     }
     _wasLeading = lot?.leader == s.myTeamId ? lot?.id : null;
     if (lot != null && lot.id != _seenLot) {
       _armed = null;
       if (_seenLot != null && (s.plans[lot.player]?.starred ?? false)) {
-        if (buzz) unawaited(HapticFeedback.heavyImpact());
+        if (buzz) _alarm();
         _later('A player you starred is up');
       }
       _seenLot = lot.id;
@@ -92,6 +92,11 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
         if (mounted) unawaited(_celebrate(c.snapshot!.player(won)!));
       });
     }
+  }
+
+  void _alarm() {
+    unawaited(HapticFeedback.heavyImpact());
+    unawaited(Chime.instance.play());
   }
 
   void _later(String message) =>
