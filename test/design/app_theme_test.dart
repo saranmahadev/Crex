@@ -1,4 +1,4 @@
-import 'package:crex/core/theme/app_theme.dart';
+import 'package:crex/design/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
