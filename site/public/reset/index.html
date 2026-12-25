@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Reset your password · Crex</title>
+<link rel="stylesheet" href="../styles.css">
+<script src="../config.js" defer></script>
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<header>
+  <p class="brand">CREX</p>
+  <div data-state="form" hidden>
+    <h1>New password</h1>
+    <p>Choose a password for your Crex account.</p>
+  </div>
+  <div data-state="done" hidden>
+    <h1>Password saved</h1>
+    <p>You can close this page.</p>
+  </div>
+  <div data-state="expired" hidden>
+    <h1>Link expired</h1>
+    <p>Reset links work once, for a limited time.</p>
+  </div>
+</header>
+<main>
+  <noscript><p class="note warning">Turn on JavaScript to reset your password.</p></noscript>
+  <form id="form" data-state="form" hidden novalidate>
+    <p id="error" class="note error" role="alert" hidden></p>
+    <label for="password">New password</label>
+    <input id="password" type="password" autocomplete="new-password" aria-describedby="rule">
+    <p id="rule" class="hint">8 or more characters, with a letter and a number.</p>
+    <label for="repeat">Repeat password</label>
+    <input id="repeat" type="password" autocomplete="new-password">
+    <button id="save" type="submit">Save password</button>
+  </form>
+  <p class="note success" data-state="done" hidden>Open the Crex app and log in with your new password.</p>
+  <p class="note warning" data-state="expired" hidden>In the Crex app, tap <strong>Forgot password?</strong> to get a new link.</p>
+</main>
+</body>
+</html>
