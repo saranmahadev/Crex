@@ -5,7 +5,7 @@ import '../../design/widgets.dart';
 import '../auth_repository.dart';
 import '../validators.dart';
 import 'form_request.dart';
-import 'new_password_screen.dart';
+import 'reset_sent_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key, required this.auth});
@@ -32,13 +32,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     if (_emailError != null) return;
     send(() async {
       final email = _email.text.trim();
-      await widget.auth.sendResetCode(email);
+      await widget.auth.sendResetLink(email);
       if (!mounted) return;
       // Not awaited: the button is free again if the user comes back.
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => NewPasswordScreen(auth: widget.auth, email: email),
-        ),
+        MaterialPageRoute<void>(builder: (_) => ResetSentScreen(email: email)),
       );
     });
   }
@@ -46,8 +44,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   @override
   Widget build(BuildContext context) => SheetScaffold(
     title: 'Forgot password?',
-    subtitle: 'We’ll email you a code.',
-    footer: [SubmitButton(label: 'Send code', busy: busy, onPressed: _submit)],
+    subtitle: 'We’ll email you a link.',
+    footer: [SubmitButton(label: 'Send link', busy: busy, onPressed: _submit)],
     children: [
       ...notices,
       LabeledField(

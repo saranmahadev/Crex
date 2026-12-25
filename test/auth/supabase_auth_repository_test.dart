@@ -56,7 +56,7 @@ void main() {
       autoRefreshToken: false,
       flowType: AuthFlowType.implicit,
     );
-    return SupabaseAuthRepository(client, storage);
+    return SupabaseAuthRepository(client);
   }
 
   Future<AuthFailure> failure(Future<void> Function() call) async {

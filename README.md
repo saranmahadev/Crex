@@ -1,6 +1,6 @@
 # Crex
 
-A real-time cricket player auction app for Android and iOS, built with Flutter and Supabase.
+A real-time cricket player auction app for Android and iOS, built with Flutter and Supabase. A small site in `site/` resets passwords.
 
 ## Start
 1. Set up Supabase: [docs/SUPABASE.md](docs/SUPABASE.md).

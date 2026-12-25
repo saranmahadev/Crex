@@ -16,16 +16,15 @@ Future<AuthRepository> _connect() async {
   if (!Env.isComplete) {
     throw StateError('Build with --dart-define-from-file=env.json');
   }
-  final storage = SecureSessionStorage();
   final supabase = await Supabase.initialize(
     url: Env.supabaseUrl,
     publishableKey: Env.publishableKey,
     authOptions: FlutterAuthClientOptions(
-      localStorage: storage,
-      // Password reset uses a typed code, so there are no redirect links.
+      localStorage: SecureSessionStorage(),
+      // Reset links open our web page, which reads the token itself.
       authFlowType: AuthFlowType.implicit,
       detectSessionInUri: false,
     ),
   );
-  return SupabaseAuthRepository(supabase.client.auth, storage);
+  return SupabaseAuthRepository(supabase.client.auth);
 }

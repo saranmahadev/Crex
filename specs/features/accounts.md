@@ -22,8 +22,8 @@ Start page, sign up, log in, password reset and session. Design: `specs/design/p
 ## Password reset
 The new password is set on the web page: see [reset-page.md](reset-page.md).
 
-- [ ] AUTH-14 Asking for a reset link leads to the same "Check your email" screen whether or not the account exists.
-- [ ] AUTH-17 From that screen the user can return to log in or send the link again.
+- [x] AUTH-14 Asking for a reset link leads to the same "Check your email" screen whether or not the account exists.
+- [x] AUTH-17 From that screen the user can return to log in or send the link again.
 
 AUTH-15 and AUTH-16 belonged to the in-app code reset and are retired.
 

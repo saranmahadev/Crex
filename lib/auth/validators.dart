@@ -15,8 +15,3 @@ String? validateNewPassword(String value) =>
         value.contains(RegExp('[0-9]'))
     ? null
     : 'This password is too weak.';
-
-String? validateCode(String value) =>
-    RegExp(r'^[0-9]{6,10}$').hasMatch(value.trim())
-    ? null
-    : 'Enter the code from the email.';

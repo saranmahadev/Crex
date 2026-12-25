@@ -14,8 +14,6 @@ enum AuthFailure {
   emailTaken,
   emailNotConfirmed,
   weakPassword,
-  samePassword,
-  invalidCode,
   offline,
   rateLimited,
   unknown,
@@ -50,15 +48,6 @@ abstract interface class AuthRepository {
   /// Always signs out on this device, even without a connection.
   Future<void> signOut();
 
-  Future<void> sendResetCode(String email);
-
-  /// Signs in only once the new password is saved.
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  });
-
-  /// Abandons a half finished reset.
-  Future<void> cancelReset();
+  /// Emails a link to the web page where the new password is set.
+  Future<void> sendResetLink(String email);
 }

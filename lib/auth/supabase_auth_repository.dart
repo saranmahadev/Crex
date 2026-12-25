@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'auth_repository.dart';
-import 'secure_session_storage.dart';
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._auth, this._storage) {
+  SupabaseAuthRepository(this._auth) {
     _auth.onAuthStateChange.listen(
       (_) => _publish(),
       // A failed background refresh keeps the current state.
@@ -16,12 +14,10 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   final GoTrueClient _auth;
-  final SecureSessionStorage _storage;
   final _changes = StreamController<AuthUser?>.broadcast();
 
   @override
   AuthUser? get currentUser {
-    if (_storage.paused) return null;
     final user = _auth.currentUser;
     if (user == null) return null;
     return AuthUser(
@@ -66,46 +62,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> sendResetCode(String email) async {
-    await cancelReset();
-    await _guard(() => _auth.resetPasswordForEmail(email));
-  }
-
-  @override
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) => _guard(() async {
-    // A code works once, so a retry reuses the session it already opened.
-    if (!(_storage.paused && _auth.currentSession != null)) {
-      _storage.paused = true;
-      try {
-        await _auth.verifyOTP(
-          email: email,
-          token: code,
-          type: OtpType.recovery,
-        );
-      } catch (_) {
-        _storage.paused = false;
-        rethrow;
-      }
-    }
-    await _auth.updateUser(UserAttributes(password: newPassword));
-    _storage.paused = false;
-    final session = _auth.currentSession;
-    if (session != null) {
-      await _storage.persistSession(jsonEncode(session.toJson()));
-    }
-    _publish();
-  });
-
-  @override
-  Future<void> cancelReset() async {
-    if (!_storage.paused) return;
-    await signOut();
-    _storage.paused = false;
-  }
+  Future<void> sendResetLink(String email) =>
+      _guard(() => _auth.resetPasswordForEmail(email));
 
   Future<T> _guard<T>(Future<T> Function() request) async {
     try {
@@ -128,8 +86,6 @@ class SupabaseAuthRepository implements AuthRepository {
       'user_already_exists' || 'email_exists' => AuthFailure.emailTaken,
       'email_not_confirmed' => AuthFailure.emailNotConfirmed,
       'weak_password' => AuthFailure.weakPassword,
-      'same_password' => AuthFailure.samePassword,
-      'otp_expired' => AuthFailure.invalidCode,
       _ => AuthFailure.unknown,
     };
   }
