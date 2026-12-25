@@ -13,3 +13,4 @@ grant usage on schema auth, public to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 -- Supabase grants everything by default; the migrations must take it back.
 alter default privileges in schema public grant all on tables to anon, authenticated;
+create publication supabase_realtime;
