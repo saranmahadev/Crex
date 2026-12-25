@@ -97,9 +97,7 @@ void main() {
   testWidgets('ROOM-1 creating a room sends the name and purse', (
     tester,
   ) async {
-    repo = FakeAuctionRepository(
-      answers: {'create_room': 'r9', 'my_templates': <Object>[]},
-    );
+    repo = FakeAuctionRepository(answers: {'create_room': 'r9'});
     await show(tester, CreateRoomScreen(auctions: repo));
     await tester.enterText(find.byKey(const Key('room-name')), 'Friday');
     await tap(tester, 'Create auction');

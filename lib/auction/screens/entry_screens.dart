@@ -25,31 +25,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
   DateTime? _when;
   String? _nameError, _purseError;
 
-  /// Saved templates, and the one chosen. Null is the Custom template.
-  List<Json> _templates = const [];
-  Json? _template;
   bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadTemplates();
-  }
-
-  Future<void> _loadTemplates() async {
-    try {
-      final result = await widget.auctions.call('my_templates');
-      if (mounted) {
-        setState(
-          () => _templates = [
-            for (final t in (result as List?) ?? const []) (t as Map).cast(),
-          ],
-        );
-      }
-    } on AuctionError {
-      // The Custom template is always available.
-    }
-  }
 
   @override
   void dispose() {
@@ -95,10 +71,7 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
       final id = await widget.auctions.call('create_room', {
         'name': _name.text.trim(),
         'scheduled_at': _when?.toUtc().toIso8601String(),
-        'rules': {
-          ...?(_template?['rules'] as Map?)?.cast<String, dynamic>(),
-          'purse': purse,
-        },
+        'rules': {'purse': purse},
       });
       if (mounted) Navigator.of(context).pop(id as String);
     } on AuctionError catch (e) {
@@ -128,32 +101,6 @@ class _CreateRoomScreenState extends State<CreateRoomScreen> {
           trailing: const Icon(Icons.chevron_right),
           onTap: _pickWhen,
         ),
-      ]),
-      const Heading('Rules to start from'),
-      ListCard([
-        RowItem(
-          title: 'Custom template',
-          subtitle: 'The defaults. Change anything later.',
-          trailing: _template == null ? const Tag.on('Chosen') : null,
-          onTap: () => setState(() {
-            _template = null;
-            _purse.text = '120 Cr';
-          }),
-        ),
-        for (final t in _templates)
-          RowItem(
-            title: t['name'] as String,
-            subtitle: 'Your template',
-            trailing: _template?['id'] == t['id']
-                ? const Tag.on('Chosen')
-                : null,
-            onTap: () => setState(() {
-              _template = t;
-              _purse.text = formatCp(
-                ((t['rules'] as Map)['purse'] as num).toInt(),
-              );
-            }),
-          ),
       ]),
       MoneyField(
         label: 'Purse per team',
