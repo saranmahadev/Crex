@@ -20,11 +20,14 @@ Start page, sign up, log in, password reset and session. Design: `specs/design/p
 - [x] AUTH-13 Whenever the user becomes signed out, protected screens close.
 
 ## Password reset
-- [x] AUTH-14 Asking for a reset code leads to the same screen whether or not the account exists.
-- [x] AUTH-15 A valid code and new password sign the user in. A wrong or expired code shows a message.
-- [x] AUTH-16 A code alone never opens home or saves a session; the new password must be set first.
+The new password is set on the web page: see [reset-page.md](reset-page.md).
+
+- [ ] AUTH-14 Asking for a reset link leads to the same "Check your email" screen whether or not the account exists.
+- [ ] AUTH-17 From that screen the user can return to log in or send the link again.
+
+AUTH-15 and AUTH-16 belonged to the in-app code reset and are retired.
 
 ## Needs a live server or device
 - [?] LIVE-1 Sign up, log in, restart and log out work against the real Supabase project. Passed on Android, 2026-12-25.
-- [?] LIVE-2 The reset email contains the code (the email template must include `{{ .Token }}`).
+- [?] LIVE-2 The emailed link opens the reset page, and the new password then works in the app.
 - [?] LIVE-3 The session survives a restart on a real Android phone and iPhone. Android passed, iPhone open.
