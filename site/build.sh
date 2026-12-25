@@ -4,11 +4,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${SUPABASE_URL:?set SUPABASE_URL}" "${SUPABASE_PUBLISHABLE_KEY:?set SUPABASE_PUBLISHABLE_KEY}"
-case "$SUPABASE_PUBLISHABLE_KEY" in
-  sb_publishable_*) ;;
-  *) echo "SUPABASE_PUBLISHABLE_KEY must be a publishable key"; exit 1 ;;
-esac
-[[ "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]] || { echo "unexpected SUPABASE_URL"; exit 1; }
+# Values pasted into a settings page often carry spaces, slashes or a path.
+SUPABASE_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]')"
+SUPABASE_URL="${SUPABASE_URL%/}"
+SUPABASE_URL="${SUPABASE_URL%/rest/v1}"
+SUPABASE_PUBLISHABLE_KEY="$(printf '%s' "$SUPABASE_PUBLISHABLE_KEY" | tr -d '[:space:]')"
+[[ "$SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]] || { echo "SUPABASE_PUBLISHABLE_KEY must be a publishable key"; exit 1; }
+[[ "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]] || { echo "SUPABASE_URL must look like https://PROJECT.supabase.co"; exit 1; }
 rm -rf dist
 cp -r public dist
 mkdir dist/fonts
