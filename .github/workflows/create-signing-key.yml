@@ -1,0 +1,55 @@
+# Makes the Android release key on GitHub's machine and saves it straight into
+# the repository secrets. Nothing secret is printed. Run it once: see
+# docs/RELEASE.md.
+name: Create signing key
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  create:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      EXISTS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Check before making anything
+        env:
+          BACKUP_PASSWORD: ${{ secrets.KEY_BACKUP_PASSWORD }}
+          GH_TOKEN: ${{ secrets.SIGNING_SETUP_TOKEN }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          # A second key would lock every installed app out of updates.
+          [ "$EXISTS" = false ] || fail "A signing key already exists. It is not replaced."
+          [ "${#BACKUP_PASSWORD}" -ge 12 ] || fail "Add the KEY_BACKUP_PASSWORD secret, 12 characters or more."
+          [ -n "$GH_TOKEN" ] || fail "Add the SIGNING_SETUP_TOKEN secret."
+          gh api "repos/$GITHUB_REPOSITORY/actions/secrets/public-key" --silent \
+            || fail "The token cannot write secrets. It needs Secrets: Read and write on this repository."
+      - name: Make the key and an encrypted backup
+        env:
+          BACKUP_PASSWORD: ${{ secrets.KEY_BACKUP_PASSWORD }}
+        run: |
+          umask 077
+          mkdir "$RUNNER_TEMP/key" && cd "$RUNNER_TEMP/key"
+          openssl rand -hex 24 > password.txt
+          echo "::add-mask::$(cat password.txt)"
+          keytool -genkeypair -storetype PKCS12 -keystore crex-release.jks -alias crex \
+            -keyalg RSA -keysize 4096 -validity 10000 -dname CN=Crex \
+            -storepass:file password.txt
+          7z a -mhe=on -p"$BACKUP_PASSWORD" ../crex-signing-backup.7z crex-release.jks password.txt > /dev/null
+      # Stored before the secrets, so there is never a key without a backup.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crex-signing-backup
+          path: ${{ runner.temp }}/crex-signing-backup.7z
+          retention-days: 7
+      - name: Save the secrets
+        env:
+          GH_TOKEN: ${{ secrets.SIGNING_SETUP_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/key"
+          # The key goes last: it is what marks the setup as done.
+          tr -d '\n' < password.txt | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "$GITHUB_REPOSITORY"
+          base64 -w0 crex-release.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo "$GITHUB_REPOSITORY"
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/key" "$RUNNER_TEMP/crex-signing-backup.7z"

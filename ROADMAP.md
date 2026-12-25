@@ -8,5 +8,5 @@
 | 4. Live auction | Server-side bidding, clock and hammer, sold and unsold | Competing bids are ordered and purses add up | In progress |
 | 5. Auctioneer control | Recall, overrides, accelerated round, Right to Match | Reversing a sale leaves every balance correct | In progress |
 | 6. Results and recovery | Squads, history, export, reconnection | A dropped phone returns to the exact state | In progress |
-| 7. Release | Email setup, security review, builds | A real auction finishes without a workaround | Planned |
+| 7. Release | Email setup, security review, builds | A real auction finishes without a workaround | 1.0.0-rc.1 in preparation |
 | Later | Audio and video calls | Decided after release | Not planned |

@@ -186,7 +186,10 @@ void main() {
     await profile(tester);
     await tap(tester, 'Privacy policy');
     expect(find.text('What Crex keeps'), findsOneWidget);
-    expect(File('pubspec.yaml').readAsStringSync(), contains(appVersion));
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('version: $appVersion+'),
+    );
   });
 
   testWidgets('PROF-7 PROF-8 deleting asks for the password, then signs out', (

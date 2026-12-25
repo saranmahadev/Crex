@@ -45,7 +45,7 @@ A phase closes when its gate passes, a debug APK builds, `ROADMAP.md` and `CHANG
 
 ## Automation
 
-GitHub Actions only deploys the web site. Automated app checks and APK builds wait until releases are stable.
+GitHub Actions deploys the web site, and builds a release when asked: see `docs/RELEASE.md`. Checks on every push wait until releases are stable.
 
 ## Decisions
 
