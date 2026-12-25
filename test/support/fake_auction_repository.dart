@@ -26,6 +26,15 @@ class FakeAuctionRepository implements AuctionRepository {
     _changes.add(null);
   }
 
+  final alerts = StreamController<void>.broadcast();
+  final deletedPhotos = <String>[];
+
+  @override
+  Stream<void> alertChanges() => alerts.stream;
+
+  @override
+  Future<void> deletePhotos(String room) async => deletedPhotos.add(room);
+
   @override
   Future<Object?> call(
     String function, [

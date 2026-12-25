@@ -21,6 +21,10 @@ class RoomSummary {
   String? get role => json['role'] as String?;
   String? get team => json['team'] as String?;
   int get teams => _int(json['teams']) ?? 0;
+  bool get practice => json['practice'] as bool? ?? false;
+  bool get orphaned => json['orphaned'] as bool? ?? false;
+  DateTime? get scheduledAt =>
+      DateTime.tryParse(json['scheduled_at'] as String? ?? '');
 }
 
 class Member {

@@ -8,6 +8,12 @@ abstract interface class AuctionRepository {
   /// Fires whenever something in the room changes.
   Stream<void> changes(String room);
 
+  /// Fires whenever one of the reader's alerts is added.
+  Stream<void> alertChanges();
+
+  /// Removes a room's player photos, before the room itself goes.
+  Future<void> deletePhotos(String room);
+
   /// Stores a player photo and returns its address.
   Future<String> uploadPhoto(String room, Uint8List bytes, String extension);
 }
@@ -73,6 +79,8 @@ const _messages = {
   'accel_off': 'The accelerated round is switched off.',
   'practising': 'End the practice first.',
   'bad_request': 'That cannot be done now.',
+  'reauth': 'Enter your password again.',
+  'live_auction': 'Finish your live auction first.',
 };
 
 String auctionMessage(String code) {

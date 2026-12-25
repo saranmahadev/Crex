@@ -3,6 +3,10 @@ import 'dart:io';
 /// Permissions the release app may ask for. Add one only with a reason here.
 const allowed = {
   'android.permission.INTERNET', // accounts and live auctions
+  'android.permission.POST_NOTIFICATIONS', // start reminders
+  'android.permission.RECEIVE_BOOT_COMPLETED', // keeps them after a restart
+  'android.permission.USE_BIOMETRIC', // app lock
+  'android.permission.VIBRATE', // notifications and cues
 };
 
 /// Returns one message per problem found in an Android manifest.

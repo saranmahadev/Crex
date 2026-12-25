@@ -72,6 +72,47 @@ class SupabaseAuctionRepository implements AuctionRepository {
   }
 
   @override
+  Stream<void> alertChanges() {
+    late final StreamController<void> controller;
+    RealtimeChannel? channel;
+    controller = StreamController<void>(
+      onListen: () {
+        // Row security sends each person only their own alerts.
+        channel = _client
+            .channel('alerts')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.insert,
+              schema: 'public',
+              table: 'alerts',
+              callback: (_) => controller.add(null),
+            )
+            .subscribe((status, _) {
+              if (status == RealtimeSubscribeStatus.subscribed) {
+                controller.add(null);
+              }
+            });
+      },
+      onCancel: () async {
+        if (channel case final open?) await _client.removeChannel(open);
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
+  Future<void> deletePhotos(String room) async {
+    try {
+      final bucket = _client.storage.from('player-photos');
+      final files = await bucket.list(path: room);
+      if (files.isNotEmpty) {
+        await bucket.remove([for (final f in files) '$room/${f.name}']);
+      }
+    } catch (_) {
+      throw const AuctionError('unknown');
+    }
+  }
+
+  @override
   Future<String> uploadPhoto(
     String room,
     Uint8List bytes,

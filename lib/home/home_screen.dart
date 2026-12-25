@@ -1,7 +1,10 @@
-import '../feedback/sound_button.dart';
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../account/profile_screen.dart';
+import '../alerts/alerts.dart';
+import '../alerts/reminders.dart';
 import '../auction/data/auction_repository.dart';
 import '../auction/data/models.dart';
 import '../auction/screens/common.dart';
@@ -28,14 +31,46 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   List<RoomSummary>? _rooms;
   String? _problem;
+  final _banner = AlertBanner();
+  late final AlertsCenter _alerts;
+  late final StreamSubscription<String> _reminderTaps;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _alerts = AlertsCenter(widget.auctions, onNew: _arrived)..refresh();
+    _reminderTaps = Reminders.instance.notifier.opened.listen(_open);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reminderTaps.cancel();
+    _banner.hide();
+    _alerts.dispose();
+    super.dispose();
+  }
+
+  // A start time may have moved while the app was away.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _load();
+      _alerts.refresh();
+    }
+  }
+
+  void _arrived(Alert alert) {
+    if (!mounted) return;
+    _load();
+    _banner.show(context, alert, () {
+      if (alert.room case final room?) _open(room);
+    });
   }
 
   Future<void> _load() async {
@@ -49,22 +84,83 @@ class _HomeScreenState extends State<HomeScreen> {
         ];
         _problem = null;
       });
+      await _remind();
     } on AuctionError catch (e) {
       if (mounted) setState(() => _problem = e.code);
     }
   }
 
+  Future<void> _remind() => Reminders.instance.sync([
+    for (final r in _rooms!)
+      // Signing out clears them, so nothing may be set again after it.
+      if (widget.auth.currentUser != null &&
+          r.status == 'lobby' &&
+          (r.auctioneer || r.memberStatus == 'enabled') &&
+          r.scheduledAt != null)
+        (room: r.id, name: r.name, at: r.scheduledAt!),
+  ]);
+
+  /// Asked once, when it first means something.
+  Future<void> _askToRemind() async {
+    final reminders = Reminders.instance;
+    if (await reminders.asked || !mounted) return;
+    final allow = await showSheet<bool>(
+      context,
+      (sheet, _) => [
+        Text('Remind you before it starts?', style: display(21)),
+        const Text(
+          'Crex can remind you 1 hour and 10 minutes before an auction, even when it is closed.',
+          style: muted,
+        ),
+        ActionButton(
+          'Allow reminders',
+          onPressed: () => Navigator.pop(sheet, true),
+        ),
+        ActionButton.plain(
+          'Not now',
+          onPressed: () => Navigator.pop(sheet, false),
+        ),
+      ],
+    );
+    await reminders.answer(allow ?? false);
+  }
+
   Future<void> _open(String room) async {
+    if (!mounted) return;
     await push(context, RoomScreen(auctions: widget.auctions, roomId: room));
     await _load();
   }
 
   Future<void> _start(Widget screen) async {
     final room = await push<String>(context, screen);
-    if (room != null && mounted) await _open(room);
+    if (room == null || !mounted) return;
+    await _askToRemind();
+    await _open(room);
+  }
+
+  Future<void> _openAlerts() async {
+    await push<void>(
+      context,
+      AlertsScreen(center: _alerts, onOpen: (alert) => _open(alert.room!)),
+    );
+    await _alerts.markRead();
+  }
+
+  Future<void> _openProfile() async {
+    await push<void>(
+      context,
+      ProfileScreen(
+        auth: widget.auth,
+        auctions: widget.auctions,
+        rooms: _rooms ?? const [],
+      ),
+    );
+    // Reminders may have been switched on or off.
+    if (mounted && _rooms != null) await _remind();
   }
 
   String _describe(RoomSummary r) {
+    if (r.orphaned) return '${r.team ?? 'Your team'} · run by a deleted user';
     final who = r.auctioneer
         ? 'You are the auctioneer'
         : r.role == 'watcher'
@@ -94,11 +190,32 @@ class _HomeScreenState extends State<HomeScreen> {
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SoundButton(),
-        Avatar(
-          initialsOf(widget.user.name),
-          size: 44,
-          colour: AppColors.accent,
+        ListenableBuilder(
+          listenable: _alerts,
+          builder: (context, _) => IconButton(
+            tooltip: 'Alerts',
+            color: AppColors.surface,
+            onPressed: _openAlerts,
+            icon: Badge(
+              isLabelVisible: _alerts.unread > 0,
+              label: Text('${_alerts.unread}'),
+              backgroundColor: AppColors.accent,
+              textColor: AppColors.primary,
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+        ),
+        Tooltip(
+          message: 'Profile and settings',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: _openProfile,
+            child: Avatar(
+              initialsOf(widget.user.name),
+              size: 44,
+              colour: AppColors.accent,
+            ),
+          ),
         ),
       ],
     ),
@@ -143,7 +260,6 @@ class _HomeScreenState extends State<HomeScreen> {
         'Join with a code',
         onPressed: () => _start(JoinScreen(auctions: widget.auctions)),
       ),
-      ActionButton.danger('Log out', onPressed: widget.auth.signOut),
     ],
   );
 }

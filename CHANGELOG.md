@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Profile settings: name, password, log out everywhere, sound and alert switches, account deletion.
+- App lock with the phone's fingerprint, face or PIN.
+- Alerts in the app, and start reminders that show when it is closed.
 - Project workflow, specs and one-command gate.
 - Start page, sign up, log in, password reset by emailed link and web page, and log out.
 - Session kept in secure storage.

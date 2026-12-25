@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../account/app_lock.dart';
+import '../alerts/reminders.dart';
 import '../auction/data/auction_repository.dart';
 import '../auth/auth_repository.dart';
 import '../auth/screens/start_screen.dart';
@@ -29,7 +31,13 @@ class _AuthGateState extends State<AuthGate> {
     _changes = widget.auth.changes.listen((user) {
       if (!mounted) return;
       final switched = user?.id != _user?.id;
+      final left = switched && _user != null;
       setState(() => _user = user);
+      // Nothing of one account's carries to the next.
+      if (left) {
+        AppLock.instance.reset();
+        Reminders.instance.clear();
+      }
       if (switched) Navigator.of(context).popUntil((route) => route.isFirst);
     });
   }

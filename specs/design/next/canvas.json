@@ -1,0 +1,1080 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Accelerated.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1880,
+   "y": 3540
+  },
+  "Allocate.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2350,
+   "y": 0
+  },
+  "Bid.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 470,
+   "y": 2360
+  },
+  "Confirm.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1880,
+   "y": 2360
+  },
+  "Console.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 0,
+   "y": 2360
+  },
+  "Controls.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 0,
+   "y": 3540
+  },
+  "Create.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 470,
+   "y": 0
+  },
+  "Hammer.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 3290,
+   "y": 2360
+  },
+  "Join.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 940,
+   "y": 0
+  },
+  "Ladder.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 470,
+   "y": 1180
+  },
+  "Leading.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 940,
+   "y": 2360
+  },
+  "Lobby.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1880,
+   "y": 0
+  },
+  "Log.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1410,
+   "y": 4720
+  },
+  "Main.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 0,
+   "y": 0
+  },
+  "Paste.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2350,
+   "y": 1180
+  },
+  "Paused.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 3760,
+   "y": 2360
+  },
+  "Player.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1410,
+   "y": 1180
+  },
+  "Points.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2820,
+   "y": 0
+  },
+  "Pool.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 940,
+   "y": 1180
+  },
+  "RTM.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2350,
+   "y": 3540
+  },
+  "RTMRaise.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2820,
+   "y": 3540
+  },
+  "Recall.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 470,
+   "y": 3540
+  },
+  "RecallSheet.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 940,
+   "y": 3540
+  },
+  "Results.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 0,
+   "y": 4720
+  },
+  "Retention.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2820,
+   "y": 1180
+  },
+  "Rules.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 0,
+   "y": 1180
+  },
+  "Sets.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1880,
+   "y": 1180
+  },
+  "Shortlist.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1410,
+   "y": 3540
+  },
+  "Sold.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2350,
+   "y": 2360
+  },
+  "Squad.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 470,
+   "y": 4720
+  },
+  "TeamLobby.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 3290,
+   "y": 0
+  },
+  "TimeUp.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1410,
+   "y": 2360
+  },
+  "Unsold.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 940,
+   "y": 4720
+  },
+  "UnsoldCall.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 2820,
+   "y": 2360
+  },
+  "Waiting.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "w": 390,
+   "x": 1410,
+   "y": 0
+  },
+  "RulesTeams.dc.html": {
+   "x": 0,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesBidding.dc.html": {
+   "x": 470,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesRTM.dc.html": {
+   "x": 940,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesRTMOff.dc.html": {
+   "x": 1410,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesAccel.dc.html": {
+   "x": 1880,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesSee.dc.html": {
+   "x": 2350,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Templates.dc.html": {
+   "x": 2820,
+   "y": 5900,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "StartChoice.dc.html": {
+   "x": 0,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Practice.dc.html": {
+   "x": 470,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Freeze.dc.html": {
+   "x": 940,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Announce.dc.html": {
+   "x": 1410,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Queue.dc.html": {
+   "x": 1880,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "QueueEdit.dc.html": {
+   "x": 2350,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Assign.dc.html": {
+   "x": 2820,
+   "y": 7080,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Frozen.dc.html": {
+   "x": 0,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Announced.dc.html": {
+   "x": 470,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "JumpBid.dc.html": {
+   "x": 940,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Blind.dc.html": {
+   "x": 1410,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Finished.dc.html": {
+   "x": 1880,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Export.dc.html": {
+   "x": 2350,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Reopen.dc.html": {
+   "x": 2820,
+   "y": 8260,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "JoinWatch.dc.html": {
+   "x": 0,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Watcher.dc.html": {
+   "x": 470,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Watchers.dc.html": {
+   "x": 940,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "BeforeStart.dc.html": {
+   "x": 1410,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "EmptyHome.dc.html": {
+   "x": 1880,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "BadCode.dc.html": {
+   "x": 2350,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Declined.dc.html": {
+   "x": 2820,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Removed.dc.html": {
+   "x": 3290,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Suspended.dc.html": {
+   "x": 3760,
+   "y": 9440,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "EmptyPool.dc.html": {
+   "x": 0,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "PlayerEdit.dc.html": {
+   "x": 470,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "PriceLocked.dc.html": {
+   "x": 940,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "DeletePlayer.dc.html": {
+   "x": 1410,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "DeleteSold.dc.html": {
+   "x": 1880,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Select.dc.html": {
+   "x": 2350,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Bulk.dc.html": {
+   "x": 2820,
+   "y": 10620,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportStart.dc.html": {
+   "x": 0,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportPreview.dc.html": {
+   "x": 470,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportFix.dc.html": {
+   "x": 940,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportMatches.dc.html": {
+   "x": 1410,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportDone.dc.html": {
+   "x": 1880,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ImportBad.dc.html": {
+   "x": 2350,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ExportPool.dc.html": {
+   "x": 2820,
+   "y": 11800,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "TabSquad.dc.html": {
+   "x": 0,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "TabTeams.dc.html": {
+   "x": 470,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Rival.dc.html": {
+   "x": 940,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "TabPlayers.dc.html": {
+   "x": 1410,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ComingUp.dc.html": {
+   "x": 1880,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "TabFeed.dc.html": {
+   "x": 2350,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "RulesView.dc.html": {
+   "x": 2820,
+   "y": 12980,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "WatchAlert.dc.html": {
+   "x": 0,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Outbid.dc.html": {
+   "x": 470,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "OverTarget.dc.html": {
+   "x": 940,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "CantPurse.dc.html": {
+   "x": 1410,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "CantForeign.dc.html": {
+   "x": 1880,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "HammerTeam.dc.html": {
+   "x": 2350,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Break.dc.html": {
+   "x": 2820,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Reconnecting.dc.html": {
+   "x": 3290,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "YouWon.dc.html": {
+   "x": 3760,
+   "y": 14160,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 0,
+   "y": 15340,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Watchlist.dc.html": {
+   "x": 470,
+   "y": 15340,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "NoStars.dc.html": {
+   "x": 940,
+   "y": 15340,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "BudgetPlan.dc.html": {
+   "x": 1410,
+   "y": 15340,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "SpendRole.dc.html": {
+   "x": 1880,
+   "y": 15340,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "HomeAlerts.dc.html": {
+   "x": 0,
+   "y": 16520,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Alerts.dc.html": {
+   "x": 470,
+   "y": 16520,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "AlertsEmpty.dc.html": {
+   "x": 940,
+   "y": 16520,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "AlertBanner.dc.html": {
+   "x": 1410,
+   "y": 16520,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "AlertPermission.dc.html": {
+   "x": 1880,
+   "y": 16520,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "EditName.dc.html": {
+   "x": 470,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "ChangePassword.dc.html": {
+   "x": 940,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "PasswordWrong.dc.html": {
+   "x": 1410,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "SoundAlerts.dc.html": {
+   "x": 1880,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "LogoutAll.dc.html": {
+   "x": 2350,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "DeleteAccount.dc.html": {
+   "x": 2820,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "DeleteBlocked.dc.html": {
+   "x": 3290,
+   "y": 17700,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "AppLock.dc.html": {
+   "x": 0,
+   "y": 18880,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "AppLockNone.dc.html": {
+   "x": 470,
+   "y": 18880,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "Locked.dc.html": {
+   "x": 940,
+   "y": 18880,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  },
+  "UnlockFailed.dc.html": {
+   "x": 1410,
+   "y": 18880,
+   "w": 390,
+   "h": 844,
+   "is_interactive": true
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-25T07:15:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "notes": {
+  "p2": {
+   "kind": "title1",
+   "maxW": 3680,
+   "text": "Phase 2 \u00b7 Rooms and teams",
+   "w": 240,
+   "x": 0,
+   "y": -230
+  },
+  "p3": {
+   "kind": "title1",
+   "maxW": 3210,
+   "text": "Phase 3 \u00b7 Rules and player pool",
+   "w": 240,
+   "x": 0,
+   "y": 950
+  },
+  "p4": {
+   "kind": "title1",
+   "maxW": 4150,
+   "text": "Phase 4 \u00b7 Live auction",
+   "w": 240,
+   "x": 0,
+   "y": 2130
+  },
+  "p5": {
+   "kind": "title1",
+   "maxW": 3210,
+   "text": "Phase 5 \u00b7 Auctioneer control",
+   "w": 240,
+   "x": 0,
+   "y": 3310
+  },
+  "p6": {
+   "kind": "title1",
+   "maxW": 1800,
+   "text": "Phase 6 \u00b7 Results",
+   "w": 240,
+   "x": 0,
+   "y": 4490
+  },
+  "e1": {
+   "x": 0,
+   "y": 5670,
+   "text": "Enhancement \u00b7 Rules and templates",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "e2": {
+   "x": 0,
+   "y": 6850,
+   "text": "Enhancement \u00b7 Auctioneer controls",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "e3": {
+   "x": 0,
+   "y": 8030,
+   "text": "Enhancement \u00b7 Team views and after the auction",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "j": {
+   "x": 0,
+   "y": 9210,
+   "text": "Joining, watching and access states",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "m": {
+   "x": 0,
+   "y": 10390,
+   "text": "Player management",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "i": {
+   "x": 0,
+   "y": 11570,
+   "text": "Import and export",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "t": {
+   "x": 0,
+   "y": 12750,
+   "text": "Team live tabs",
+   "kind": "title1",
+   "maxW": 3210
+  },
+  "s": {
+   "x": 0,
+   "y": 13930,
+   "text": "Team live moments",
+   "kind": "title1",
+   "maxW": 4150
+  },
+  "b": {
+   "x": 0,
+   "y": 15110,
+   "text": "Planning and after the auction",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "na": {
+   "x": 0,
+   "y": 16290,
+   "text": "Alerts",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "ns": {
+   "x": 0,
+   "y": 17470,
+   "text": "Profile settings",
+   "kind": "title1",
+   "maxW": 3680
+  },
+  "nl": {
+   "x": 0,
+   "y": 18650,
+   "text": "App lock",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Create.dc.html",
+  "Join.dc.html",
+  "Waiting.dc.html",
+  "Lobby.dc.html",
+  "Allocate.dc.html",
+  "Points.dc.html",
+  "TeamLobby.dc.html",
+  "Rules.dc.html",
+  "Ladder.dc.html",
+  "Pool.dc.html",
+  "Player.dc.html",
+  "Sets.dc.html",
+  "Paste.dc.html",
+  "Retention.dc.html",
+  "Console.dc.html",
+  "Bid.dc.html",
+  "Leading.dc.html",
+  "TimeUp.dc.html",
+  "Confirm.dc.html",
+  "Sold.dc.html",
+  "UnsoldCall.dc.html",
+  "Hammer.dc.html",
+  "Paused.dc.html",
+  "Controls.dc.html",
+  "Recall.dc.html",
+  "RecallSheet.dc.html",
+  "Shortlist.dc.html",
+  "Accelerated.dc.html",
+  "RTM.dc.html",
+  "RTMRaise.dc.html",
+  "Results.dc.html",
+  "Squad.dc.html",
+  "Unsold.dc.html",
+  "Log.dc.html",
+  "RulesTeams.dc.html",
+  "RulesBidding.dc.html",
+  "RulesRTM.dc.html",
+  "RulesRTMOff.dc.html",
+  "RulesAccel.dc.html",
+  "RulesSee.dc.html",
+  "Templates.dc.html",
+  "StartChoice.dc.html",
+  "Practice.dc.html",
+  "Freeze.dc.html",
+  "Announce.dc.html",
+  "Queue.dc.html",
+  "QueueEdit.dc.html",
+  "Assign.dc.html",
+  "Frozen.dc.html",
+  "Announced.dc.html",
+  "JumpBid.dc.html",
+  "Blind.dc.html",
+  "Finished.dc.html",
+  "Export.dc.html",
+  "Reopen.dc.html",
+  "JoinWatch.dc.html",
+  "Watcher.dc.html",
+  "Watchers.dc.html",
+  "BeforeStart.dc.html",
+  "EmptyHome.dc.html",
+  "BadCode.dc.html",
+  "Declined.dc.html",
+  "Removed.dc.html",
+  "Suspended.dc.html",
+  "EmptyPool.dc.html",
+  "PlayerEdit.dc.html",
+  "PriceLocked.dc.html",
+  "DeletePlayer.dc.html",
+  "DeleteSold.dc.html",
+  "Select.dc.html",
+  "Bulk.dc.html",
+  "ImportStart.dc.html",
+  "ImportPreview.dc.html",
+  "ImportFix.dc.html",
+  "ImportMatches.dc.html",
+  "ImportDone.dc.html",
+  "ImportBad.dc.html",
+  "ExportPool.dc.html",
+  "TabSquad.dc.html",
+  "TabTeams.dc.html",
+  "Rival.dc.html",
+  "TabPlayers.dc.html",
+  "ComingUp.dc.html",
+  "TabFeed.dc.html",
+  "RulesView.dc.html",
+  "WatchAlert.dc.html",
+  "Outbid.dc.html",
+  "OverTarget.dc.html",
+  "CantPurse.dc.html",
+  "CantForeign.dc.html",
+  "HammerTeam.dc.html",
+  "Break.dc.html",
+  "Reconnecting.dc.html",
+  "YouWon.dc.html",
+  "Profile.dc.html",
+  "Watchlist.dc.html",
+  "NoStars.dc.html",
+  "BudgetPlan.dc.html",
+  "SpendRole.dc.html",
+  "HomeAlerts.dc.html",
+  "Alerts.dc.html",
+  "AlertsEmpty.dc.html",
+  "AlertBanner.dc.html",
+  "AlertPermission.dc.html",
+  "Settings.dc.html",
+  "EditName.dc.html",
+  "ChangePassword.dc.html",
+  "PasswordWrong.dc.html",
+  "SoundAlerts.dc.html",
+  "LogoutAll.dc.html",
+  "DeleteAccount.dc.html",
+  "DeleteBlocked.dc.html",
+  "AppLock.dc.html",
+  "AppLockNone.dc.html",
+  "Locked.dc.html",
+  "UnlockFailed.dc.html"
+ ],
+ "pages": [],
+ "title": "Crex auction screens"
+}

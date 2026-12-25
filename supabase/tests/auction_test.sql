@@ -438,7 +438,10 @@ select pg_temp.fails(format('select public.room_snapshot(%L)', :'room'), '42501'
 select pg_temp.fails($q$select public.create_room('x')$q$, '42501', 'anon create');
 reset role;
 
--- Deleting the accounts removes their rooms and everything in them.
+-- Deleting from the dashboard cleans up too: only finished auctions remain.
 delete from auth.users;
-select pg_temp.ok((select count(*) = 0 from public.rooms) and (select count(*) = 0 from public.teams)
-  and (select count(*) = 0 from public.point_entries), 'ACCOUNT cleanup');
+select pg_temp.ok((select count(*) = 0 from public.rooms where status <> 'finished')
+  and (select count(*) = 0 from public.members) and (select count(*) = 0 from public.alerts)
+  and not exists (select 1 from public.rooms
+    where auctioneer <> '00000000-0000-0000-0000-000000000000'), 'ACCOUNT cleanup');
+delete from public.rooms;

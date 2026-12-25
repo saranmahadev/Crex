@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../account/app_lock.dart';
 import '../auction/data/auction_repository.dart';
 import '../auth/auth_repository.dart';
 import '../design/app_theme.dart';
@@ -16,6 +17,8 @@ class CrexApp extends StatelessWidget {
     title: 'Crex',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.light,
+    // Above the navigator, so the lock covers every screen.
+    builder: (context, child) => LockGate(auth: auth, child: child!),
     home: AuthGate(auth: auth, auctions: auctions),
   );
 }

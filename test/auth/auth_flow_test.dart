@@ -80,7 +80,7 @@ void main() {
     expect(auth.calls, ['signUp Priya Nair priya@example.com']);
     expect(find.text('Priya Nair'), findsOneWidget);
     expect(find.text('priya@example.com'), findsOneWidget);
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Create an auction'), findsOneWidget);
   });
 
   testWidgets('AUTH-4 confirmation shows check your email', (tester) async {
@@ -110,7 +110,7 @@ void main() {
   testWidgets('AUTH-6 correct details open home', (tester) async {
     await open(tester);
     await logIn(tester);
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Create an auction'), findsOneWidget);
   });
 
   testWidgets('AUTH-7 wrong details show one message', (tester) async {
@@ -156,12 +156,14 @@ void main() {
 
   testWidgets('AUTH-10 signed-in user starts on home', (tester) async {
     await open(tester, user: priya);
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Create an auction'), findsOneWidget);
     expect(find.text('Get started'), findsNothing);
   });
 
   testWidgets('AUTH-12 log out returns to the start page', (tester) async {
     await open(tester, user: priya);
+    await tester.tap(find.byTooltip('Profile and settings'));
+    await tester.pumpAndSettle();
     await tap(tester, 'Log out');
     expect(find.text('Get started'), findsOneWidget);
   });

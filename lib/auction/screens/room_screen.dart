@@ -1,6 +1,7 @@
 /// The root of one auction. What it shows follows who is reading and the state.
 library;
 
+import '../../account/app_lock.dart';
 import '../../feedback/room_cues.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -50,6 +51,7 @@ class _RoomScreenState extends State<RoomScreen> {
 
   @override
   void dispose() {
+    AppLock.instance.inLiveAuction = false;
     _cues.dispose();
     _room.dispose();
     super.dispose();
@@ -91,6 +93,7 @@ class _RoomScreenState extends State<RoomScreen> {
         );
       }
       _follow(s);
+      AppLock.instance.inLiveAuction = s.admitted && s.status == 'live';
       if (!s.admitted) return _Shut(room: _room, snapshot: s);
       return switch (s.status) {
         'cancelled' => AppPage(
