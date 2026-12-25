@@ -36,6 +36,10 @@ set role authenticated;
 select pg_temp.act(1);
 select public.create_room('Friday Night League', now() + interval '1 day') as room \gset
 select pg_temp.ok((pg_temp.snap(:'room') -> 'rules' ->> 'purse')::bigint = 1200000000, 'ROOM-1 purse');
+select pg_temp.ok(pg_temp.snap(:'room') -> 'rules' -> 'base_prices'
+  = '[3000000,4000000,5000000,7500000,10000000,12500000,15000000,20000000]'::jsonb, 'RULE-3 defaults');
+select pg_temp.ok((pg_temp.snap(:'room') -> 'rules' ->> 'open_seconds')::int = 30
+  and (pg_temp.snap(:'room') -> 'rules' ->> 'bid_seconds')::int = 15, 'RULE-5 defaults');
 select pg_temp.snap(:'room') -> 'room' ->> 'code' as code \gset
 select pg_temp.ok(:'code' ~ '^CRX[A-Z0-9]{5}$', 'ROOM-1 code');
 
@@ -218,12 +222,19 @@ select pg_temp.fails(format('select public.place_bid(%L, %L, 24000000)', :'room'
 
 -- SALE-12: blind bidding hides the leader.
 select pg_temp.act(1);
-select public.save_rules(:'room', '{"show_leader":false}');
+select pg_temp.fails(format($q$select public.save_rules(%L, '{"show_leader":false}')$q$, :'room'), 'between_players', 'RULE-8 not mid player');
+reset role;
+update public.rooms set rules = rules || '{"show_leader":false}' where id = :'room';
+set role authenticated;
+select pg_temp.act(1);
 select pg_temp.act(2);
 select pg_temp.ok(pg_temp.snap(:'room') -> 'lot' ->> 'leader' is null
   and (pg_temp.snap(:'room') -> 'lot' ->> 'has_leader')::boolean, 'SALE-12');
 select pg_temp.act(1);
-select public.save_rules(:'room', '{"show_leader":true}');
+reset role;
+update public.rooms set rules = rules || '{"show_leader":true}' where id = :'room';
+set role authenticated;
+select pg_temp.act(1);
 
 -- TEAM-4: cannot take points committed to the leading bid.
 select pg_temp.fails(format($q$select public.adjust_points(%L, %L, -1190000000, 'x')$q$, :'room', :'rr'), 'below_commitment', 'TEAM-4');
@@ -235,6 +246,8 @@ select pg_temp.act(2);
 select pg_temp.fails(format('select public.place_bid(%L, %L, 24000000)', :'room', :'lot'), 'paused', 'CTRL-1 no bids');
 select pg_temp.act(1);
 select public.add_time(:'room', :'lot', 10);
+select public.reset_clock(:'room', :'lot');
+select pg_temp.ok((pg_temp.snap(:'room') -> 'lot' ->> 'remaining_ms')::int = 15000, 'CTRL-2 reset');
 select public.resume_auction(:'room');
 select pg_temp.ok(pg_temp.snap(:'room') -> 'lot' ->> 'ends_at' is not null, 'CTRL-1 resume');
 select public.close_bidding(:'room', :'lot');
@@ -276,6 +289,8 @@ select pg_temp.act(3);
 select public.rtm_decide(:'room', :'lot', true);
 select pg_temp.act(2);
 select public.rtm_raise(:'room', :'lot', 50000000);
+select pg_temp.ok((pg_temp.snap(:'room') -> 'lot' ->> 'price')::bigint = 50000000, 'RTM-4 raised');
+select pg_temp.fails(format('select public.rtm_raise(%L, %L, 60000000)', :'room', :'lot'), 'bad_request', 'RTM-4 only once');
 select pg_temp.act(3);
 select public.rtm_match(:'room', :'lot', true);
 select pg_temp.act(1);
@@ -318,11 +333,17 @@ select pg_temp.act(3);
 select pg_temp.fails(format('select public.place_bid(%L, %L, 3000000)', :'room', :'lot'), 'frozen', 'CTRL-13');
 select pg_temp.act(1);
 select public.freeze_team(:'room', :'rr', false);
-select public.save_rules(:'room', '{"price_cap_on":true,"price_cap":2000000}');
+reset role;
+update public.rooms set rules = rules || '{"price_cap_on":true,"price_cap":2000000}' where id = :'room';
+set role authenticated;
+select pg_temp.act(1);
 select pg_temp.act(3);
 select pg_temp.fails(format('select public.place_bid(%L, %L, 3000000)', :'room', :'lot'), 'over_cap', 'RULE-7');
 select pg_temp.act(1);
-select public.save_rules(:'room', '{"price_cap_on":false,"squad_min":3}');
+reset role;
+update public.rooms set rules = rules || '{"price_cap_on":false,"squad_min":3}' where id = :'room';
+set role authenticated;
+select pg_temp.act(1);
 select public.adjust_points(:'room', :'nk', -1154000000, 'Penalty');
 select pg_temp.act(4);
 -- Nair has 6,000,000: one retained player, so 1 more is held back at the lowest base price.
@@ -333,7 +354,14 @@ select public.hammer_call(:'room', :'lot');
 select pg_temp.ok(pg_temp.snap(:'room') -> 'lot' ->> 'hammer_call' = '1', 'SALE-7 going once');
 select public.mark_unsold(:'room', :'lot');
 
+-- POOL-10: a late player joins the running auction.
+select public.save_player(:'room', null, '{"name":"Late Entry","role":"bowler","base_price":3000000}') as late_player \gset
+select pg_temp.ok(pg_temp.player(:'room', 'Late Entry') ->> 'status' = 'waiting', 'POOL-10');
+select public.delete_players(:'room', array[:'late_player']::uuid[]);
+
 -- CTRL-9, CTRL-15
+select public.save_rules(:'room', '{"squad_max":4}');
+select pg_temp.fails(format($q$select public.save_rules(%L, '{"rtm_limit":2}')$q$, :'room'), 'before_start_only', 'RULE-8 before start only');
 select public.withdraw_player(:'room', :'parth');
 select pg_temp.ok(pg_temp.player(:'room', 'Parth Menon') ->> 'status' = 'withdrawn', 'CTRL-9');
 -- SALE-10

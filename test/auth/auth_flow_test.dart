@@ -5,6 +5,7 @@ import 'package:crex/auth/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/fake_auction_repository.dart';
 import '../support/fake_auth_repository.dart';
 
 const priya = AuthUser(id: '1', email: 'priya@example.com', name: 'Priya Nair');
@@ -17,7 +18,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     auth = FakeAuthRepository(user: user);
-    await tester.pumpWidget(CrexApp(auth: auth));
+    await tester.pumpWidget(
+      CrexApp(auth: auth, auctions: FakeAuctionRepository()),
+    );
     await tester.pumpAndSettle();
   }
 

@@ -1,175 +1,141 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../auction/data/auction_repository.dart';
+import '../auction/data/models.dart';
+import '../auction/screens/common.dart';
+import '../auction/screens/entry_screens.dart';
+import '../auction/screens/room_screen.dart';
 import '../auth/auth_repository.dart';
 import '../design/app_colors.dart';
-import '../design/app_theme.dart';
+import '../design/auction_ui.dart';
 
-/// Signed-in home. Rooms arrive in the next phase.
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.auth, required this.user});
+/// Signed-in home: the reader's auctions and how to start or join one.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({
+    super.key,
+    required this.auth,
+    required this.auctions,
+    required this.user,
+  });
 
   final AuthRepository auth;
+  final AuctionRepository auctions;
   final AuthUser user;
 
-  String get _initials => user.name
-      .split(RegExp(r'\s+'))
-      .where((word) => word.isNotEmpty)
-      .take(2)
-      .map((word) => word.characters.first)
-      .join()
-      .toUpperCase();
-
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Column(
-      children: [
-        _header(context),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: const [
-              _ComingNext(
-                'Create an auction',
-                'Run your own room as the auctioneer.',
-              ),
-              _ComingNext('Join with a code', 'Bid in a friend’s room.'),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: OutlinedButton(
-              onPressed: auth.signOut,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.error,
-                backgroundColor: AppColors.surface,
-              ),
-              child: const Text('Log out'),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-
-  Widget _header(BuildContext context) => Container(
-    padding: EdgeInsets.fromLTRB(
-      24,
-      24 + MediaQuery.paddingOf(context).top,
-      24,
-      24,
-    ),
-    decoration: const BoxDecoration(
-      color: AppColors.primary,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-    ),
-    child: Row(
-      spacing: 14,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Welcome',
-                style: TextStyle(color: AppColors.onDarkMuted),
-              ),
-              Text(
-                user.name,
-                style: const TextStyle(
-                  fontFamily: AppFonts.display,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.surface,
-                ),
-              ),
-              Text(
-                user.email,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.onDarkMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ExcludeSemantics(
-          child: Container(
-            width: 52,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              _initials,
-              style: const TextStyle(
-                fontFamily: AppFonts.display,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _ComingNext extends StatelessWidget {
-  const _ComingNext(this.title, this.description);
-
-  final String title;
-  final String description;
+class _HomeScreenState extends State<HomeScreen> {
+  List<RoomSummary>? _rooms;
+  String? _problem;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 14),
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      border: Border.all(color: AppColors.outline, width: 1.5),
-      borderRadius: BorderRadius.circular(20),
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final result = await widget.auctions.call('my_rooms');
+      if (!mounted) return;
+      setState(() {
+        _rooms = [
+          for (final r in (result as List?) ?? const [])
+            RoomSummary((r as Map).cast()),
+        ];
+        _problem = null;
+      });
+    } on AuctionError catch (e) {
+      if (mounted) setState(() => _problem = e.code);
+    }
+  }
+
+  Future<void> _open(String room) async {
+    await push(context, RoomScreen(auctions: widget.auctions, roomId: room));
+    await _load();
+  }
+
+  Future<void> _start(Widget screen) async {
+    final room = await push<String>(context, screen);
+    if (room != null && mounted) await _open(room);
+  }
+
+  String _describe(RoomSummary r) {
+    final who = r.auctioneer
+        ? 'You are the auctioneer'
+        : r.role == 'watcher'
+        ? 'Watching ${r.team ?? 'a team'}'
+        : r.team ?? 'Your team';
+    return '$who · ${r.teams} ${r.teams == 1 ? 'team' : 'teams'}';
+  }
+
+  Widget _state(RoomSummary r) {
+    if (!r.auctioneer && r.memberStatus == 'waiting') {
+      return const Tag.warn('Waiting');
+    }
+    if (!r.auctioneer && r.memberStatus != 'enabled') {
+      return const Tag.bad('No access');
+    }
+    return switch (r.status) {
+      'live' => const Tag.on('Live'),
+      'finished' => const Tag('Finished'),
+      _ => const Tag('Lobby'),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => AppPage(
+    title: widget.user.name,
+    subtitle: widget.user.email,
+    trailing: Avatar(
+      initialsOf(widget.user.name),
+      size: 44,
+      colour: AppColors.accent,
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
-      children: [
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: AppFonts.display,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: const ShapeDecoration(
-                color: AppColors.background,
-                shape: StadiumBorder(),
-              ),
-              child: const Text(
-                'Coming next',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.muted,
-                ),
-              ),
-            ),
+    body: RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: spaced([
+          if (_problem != null) ...[
+            Callout.bad('Auctions not loaded', auctionMessage(_problem!)),
+            ActionButton.plain('Try again', onPressed: _load),
           ],
-        ),
-        Text(description, style: const TextStyle(color: AppColors.muted)),
-      ],
+          if (_rooms == null && _problem == null)
+            const Center(child: CircularProgressIndicator()),
+          if (_rooms?.isEmpty ?? false)
+            const EmptyState(
+              '+',
+              'No auctions yet',
+              'Create one as auctioneer, or join with a code from a friend.',
+            ),
+          if (_rooms?.isNotEmpty ?? false) ...[
+            const Heading('Your auctions'),
+            ListCard([
+              for (final r in _rooms!)
+                RowItem(
+                  title: r.name,
+                  subtitle: _describe(r),
+                  trailing: _state(r),
+                  onTap: () => _open(r.id),
+                ),
+            ]),
+          ],
+        ]),
+      ),
     ),
+    footer: [
+      ActionButton(
+        'Create an auction',
+        onPressed: () => _start(CreateRoomScreen(auctions: widget.auctions)),
+      ),
+      ActionButton.plain(
+        'Join with a code',
+        onPressed: () => _start(JoinScreen(auctions: widget.auctions)),
+      ),
+      ActionButton.danger('Log out', onPressed: widget.auth.signOut),
+    ],
   );
 }

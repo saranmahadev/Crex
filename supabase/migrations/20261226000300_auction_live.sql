@@ -265,6 +265,17 @@ begin
   perform app.bump(room);
 end $$;
 
+-- Gives the player a full clock again.
+create function public.reset_clock(room uuid, lot uuid) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare l lots := app.host_lot(room, lot); r rooms;
+begin
+  select * into r from rooms where id = room;
+  if l.status <> 'open' then perform app.fail('bad_request'); end if;
+  perform app.start_clock(r, l.id, app.seconds(r, l.price is null));
+  perform app.bump(room);
+end $$;
+
 create function public.close_bidding(room uuid, lot uuid) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare l lots := app.host_lot(room, lot);

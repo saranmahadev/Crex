@@ -197,9 +197,23 @@ end $$;
 
 create function public.save_rules(room uuid, change jsonb) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare r rooms := app.host(room);
+declare r rooms := app.host(room); merged jsonb; k text;
 begin
-  update rooms set rules = app.merge_rules(r.rules, change) where id = room;
+  merged := app.merge_rules(r.rules, change);
+  for k in select key from jsonb_each(merged) where value is distinct from r.rules -> key loop
+    if r.status <> 'lobby' and k in ('min_teams', 'max_teams', 'rtm_limit', 'retention_on',
+        'retention_costs', 'retention_uncapped', 'flags') then
+      perform app.fail('before_start_only');
+    end if;
+    -- What decides a bid cannot move under a player who is up.
+    if k not in ('purse', 'late_join', 'watchers', 'timer_mode', 'alert', 'auto_next',
+          'show_history', 'upcoming')
+       and exists (select 1 from lots where id = r.current_lot
+                     and status not in ('sold', 'unsold', 'held', 'withdrawn')) then
+      perform app.fail('between_players');
+    end if;
+  end loop;
+  update rooms set rules = merged where id = room;
   if r.status = 'live' then
     perform app.log(room, 'rules', 'The auctioneer changed the rules');
   end if;
