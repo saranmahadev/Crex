@@ -1,29 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../auth/auth_repository.dart';
 import '../design/app_colors.dart';
 import '../design/app_theme.dart';
 import '../design/brand.dart';
 import 'app.dart';
+import 'services.dart';
 
 /// Shows the loading page while the saved session is restored.
 class Startup extends StatefulWidget {
   const Startup({super.key, required this.connect});
 
-  final Future<AuthRepository> Function() connect;
+  final Future<Services> Function() connect;
 
   @override
   State<Startup> createState() => _StartupState();
 }
 
 class _StartupState extends State<Startup> {
-  late final Future<AuthRepository> _auth = widget.connect();
+  late final Future<Services> _services = widget.connect();
 
   @override
   Widget build(BuildContext context) => FutureBuilder(
-    future: _auth,
+    future: _services,
     builder: (context, snapshot) {
-      if (snapshot.data case final auth?) return CrexApp(auth: auth);
+      if (snapshot.data case final services?) {
+        return CrexApp(auth: services.auth, auctions: services.auctions);
+      }
       return MaterialApp(
         theme: AppTheme.light,
         debugShowCheckedModeBanner: false,
@@ -48,7 +50,7 @@ class _Loading extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 20,
           children: [
-            const BallMark(size: 96),
+            const BrandMark(size: 96),
             Text(
               failed
                   ? 'Crex could not start. Close the app and open it again.'

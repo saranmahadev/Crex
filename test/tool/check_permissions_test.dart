@@ -3,21 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/check_permissions.dart';
 
 void main() {
-  const ok =
-      '<uses-permission android:name="android.permission.INTERNET"/>'
-      '<application android:allowBackup="false">';
+  final ok = [
+    for (final p in allowed) '<uses-permission android:name="$p"/>',
+    '<application android:allowBackup="false">',
+  ].join();
 
   test('the expected manifest passes', () {
     expect(checkManifest(ok), isEmpty);
   });
 
   test('an extra permission is reported', () {
-    const xml =
+    final xml =
         '$ok<uses-permission android:name="android.permission.CAMERA"/>';
     expect(checkManifest(xml), ['not allowed: android.permission.CAMERA']);
   });
 
-  test('a missing internet permission and backup flag are reported', () {
-    expect(checkManifest('<application>'), hasLength(2));
+  test('a missing permission and backup flag are reported', () {
+    expect(checkManifest('<application>'), hasLength(allowed.length + 1));
   });
 }

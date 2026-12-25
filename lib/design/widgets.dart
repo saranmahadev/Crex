@@ -46,7 +46,7 @@ class SheetScaffold extends StatelessWidget {
       const Positioned(
         right: -40,
         top: -30,
-        child: BallMark(size: 150, opacity: .16),
+        child: BrandMark(size: 150, opacity: .16),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),

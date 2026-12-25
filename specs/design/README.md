@@ -14,3 +14,5 @@
 | Signed in | Home |
 
 The files are design canvas sources: read them for layout, colours and copy. Names and prices are sample data.
+
+`auction/` holds the auction screens: rooms, rules, players, import, live bidding, controls and results. Its `canvas.json` groups them in rows.

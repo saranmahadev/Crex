@@ -48,6 +48,16 @@ abstract interface class AuthRepository {
   /// Always signs out on this device, even without a connection.
   Future<void> signOut();
 
+  /// Always signs out here; other phones only with a connection.
+  Future<void> signOutEverywhere();
+
+  Future<void> changeName(String name);
+
+  /// Signs in again with the current account, to prove it is the owner.
+  Future<void> confirmPassword(String password);
+
+  Future<void> changePassword({required String current, required String next});
+
   /// Emails a link to the web page where the new password is set.
   Future<void> sendResetLink(String email);
 }

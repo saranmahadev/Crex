@@ -62,6 +62,27 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signOutEverywhere() =>
+      _guard(() => _auth.signOut(scope: SignOutScope.global));
+
+  @override
+  Future<void> changeName(String name) =>
+      _guard(() => _auth.updateUser(UserAttributes(data: {'full_name': name})));
+
+  @override
+  Future<void> confirmPassword(String password) =>
+      signIn(email: _auth.currentUser?.email ?? '', password: password);
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    await confirmPassword(current);
+    await _guard(() => _auth.updateUser(UserAttributes(password: next)));
+  }
+
+  @override
   Future<void> sendResetLink(String email) =>
       _guard(() => _auth.resetPasswordForEmail(email));
 

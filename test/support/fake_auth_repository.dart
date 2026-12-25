@@ -60,5 +60,27 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signOutEverywhere() async {
+    await _run('signOutEverywhere');
+    emit(null);
+  }
+
+  @override
+  Future<void> changeName(String name) async {
+    await _run('changeName $name');
+    emit(AuthUser(id: _user!.id, email: _user!.email, name: name));
+  }
+
+  @override
+  Future<void> confirmPassword(String password) =>
+      _run('confirmPassword $password');
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _run('changePassword $current $next');
+
+  @override
   Future<void> sendResetLink(String email) => _run('sendResetLink $email');
 }
