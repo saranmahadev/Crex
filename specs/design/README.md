@@ -7,7 +7,8 @@
 | Start page | Main |
 | Sign up, with errors | SignUp, SignUpErrors |
 | Log in, with errors | LogIn, LogInErrors |
-| Forgot password, new password | Forgot, NewPassword |
+| Forgot password, link sent | Forgot, ResetSent |
+| Reset web page | WebReset, WebDone, WebExpired |
 | Confirm email | CheckEmail |
 | Loading | Splash |
 | Signed in | Home |
