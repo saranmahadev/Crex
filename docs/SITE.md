@@ -1,18 +1,23 @@
 # Web site
 
-`site/` holds the password reset page. It is static and runs on Cloudflare Pages.
+`site/` is a static site on Cloudflare Pages. It holds the password reset page. Add new pages under `site/public/`.
 
-## Deploy from Git (updates on every push)
-In Cloudflare: Workers & Pages, create a Pages project from this repository.
+## Deploys
+`.github/workflows/deploy-site.yml` tests, builds and deploys when a change to the site reaches `main`. It can also be run by hand from the Actions tab.
 
-| Setting | Value |
-|---|---|
-| Build command | `bash site/build.sh` |
-| Output directory | `site/dist` |
-| Variables | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` |
+## One-time setup
+1. Cloudflare: create an API token with the **Account, Cloudflare Pages, Edit** permission, and note your account ID.
+2. GitHub, repository Settings, Secrets and variables, Actions:
 
-## Or upload by hand
-`SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... site/build.sh`, then upload the `site/dist` folder as a Pages project.
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | the token |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | your account ID |
+| Variable | `SUPABASE_URL` | the project URL |
+| Variable | `SUPABASE_PUBLISHABLE_KEY` | the publishable key, never the secret key |
+| Variable | `CLOUDFLARE_PAGES_PROJECT` | optional, default `crex-site` |
 
-## Point Supabase at it
-Authentication, URL Configuration: set **Site URL** to `https://YOUR-SITE.pages.dev/reset/` and add the same address under **Redirect URLs**.
+3. After the first deploy, in Supabase under Authentication, URL Configuration: set **Site URL** to `https://YOUR-SITE.pages.dev/reset/` and add the same address under **Redirect URLs**.
+
+## Build locally
+`SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... site/build.sh` writes `site/dist/`.
