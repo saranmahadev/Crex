@@ -1,19 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/theme/app_theme.dart';
-import '../features/home/presentation/home_screen.dart';
+import '../auth/auth_repository.dart';
+import '../design/app_theme.dart';
+import 'auth_gate.dart';
 
-/// Root widget: wires the theme and the first screen.
 class CrexApp extends StatelessWidget {
-  const CrexApp({super.key});
+  const CrexApp({super.key, required this.auth});
+
+  final AuthRepository auth;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Crex',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const HomeScreen(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Crex',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    home: AuthGate(auth: auth),
+  );
 }

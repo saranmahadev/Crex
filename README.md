@@ -1,44 +1,21 @@
 # Crex
 
-A cricket app built with Flutter.
+A real-time cricket player auction app for Android and iOS, built with Flutter and Supabase.
 
-## Getting started
+## Start
+1. Set up Supabase: [docs/SUPABASE.md](docs/SUPABASE.md).
+2. `flutter pub get`
+3. `flutter run --dart-define-from-file=env.json`
 
-Requires Flutter 3.50.4 or newer (stable).
-
-```sh
-flutter pub get
-flutter run
-```
-
-## Checks
-
-```sh
-dart format .
-flutter analyze
-flutter test
-```
-
-## Structure
-
-```
-lib/
-  main.dart          entry point
-  app/               root widget
-  core/theme/        palette and ThemeData
-  features/<name>/   one folder per feature
-test/                mirrors lib/
-```
+## Work on it
+`scripts/gate.sh` runs every check. Read [WORKFLOW.md](WORKFLOW.md) first, then [specs/](specs/) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Palette
 
-| Role       | Name               | Hex       |
-|------------|--------------------|-----------|
-| Primary    | Deep Cricket Green | `#0B1F17` |
-| Secondary  | Forest Green       | `#172B22` |
-| Accent     | Electric Lime      | `#B7F34A` |
-| Surface    | White              | `#FFFFFF` |
-| Background | Light              | `#F4F6F2` |
-
-The accent is set as `colorScheme.tertiary`. It is too light for text on white,
-so pair it with the primary green.
+| Role | Colour |
+|---|---|
+| Primary, Deep Cricket Green | `#0B1F17` |
+| Secondary, Forest Green | `#172B22` |
+| Accent, Electric Lime | `#B7F34A` |
+| Surface | `#FFFFFF` |
+| Background | `#F4F6F2` |

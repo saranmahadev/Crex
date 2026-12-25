@@ -219,4 +219,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.calls, contains('cancelReset'));
   });
+
+  testWidgets('AUTH-16 cannot leave while the reset is being saved', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'I already have an account');
+    await tap(tester, 'Forgot password?');
+    await type(tester, 'email', 'priya@example.com');
+    await tap(tester, 'Send code');
+    await type(tester, 'code', '123456');
+    await type(tester, 'password', 'newcricket1');
+    auth.hold = Completer<void>();
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('New password'), findsWidgets);
+    expect(auth.calls, isNot(contains('cancelReset')));
+    auth.hold!.complete();
+    await tester.pumpAndSettle();
+  });
 }
