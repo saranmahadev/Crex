@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc.1
 - Profile settings: name, password, log out everywhere, sound and alert switches, account deletion.
 - App lock with the phone's fingerprint, face or PIN.
 - Alerts in the app, and start reminders that show when it is closed.

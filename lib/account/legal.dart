@@ -2,7 +2,7 @@
 /// the app is published.
 library;
 
-const appVersion = '1.0.0';
+const appVersion = '1.0.0-rc.1';
 
 const privacyPolicy = <(String, String)>[
   (

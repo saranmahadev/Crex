@@ -31,11 +31,21 @@ android {
         versionName = flutter.versionName
     }
 
+    // The release workflow supplies the key. Without it, a local release build
+    // is signed with the debug key so that `flutter run --release` works.
+    val keystore = System.getenv("ANDROID_KEYSTORE_PATH")
+    if (keystore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = "crex"
+            keyPassword = storePassword
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
         }
     }
 }
