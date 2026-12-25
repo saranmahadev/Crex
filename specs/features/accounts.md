@@ -25,6 +25,6 @@ Start page, sign up, log in, password reset and session. Design: `specs/design/p
 - [x] AUTH-16 A code alone never opens home or saves a session; the new password must be set first.
 
 ## Needs a live server or device
-- [?] LIVE-1 Sign up, log in, restart and log out work against the real Supabase project.
+- [?] LIVE-1 Sign up, log in, restart and log out work against the real Supabase project. Passed on Android, 2026-12-25.
 - [?] LIVE-2 The reset email contains the code (the email template must include `{{ .Token }}`).
-- [?] LIVE-3 The session survives a restart on a real Android phone and iPhone.
+- [?] LIVE-3 The session survives a restart on a real Android phone and iPhone. Android passed, iPhone open.

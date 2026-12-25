@@ -4,4 +4,4 @@
 
 **Why:** a link would have to reopen the app, which needs deep link setup on both platforms.
 
-**Consequences:** the Supabase "Reset password" email template must include `{{ .Token }}`. The app uses the implicit auth flow because no redirect links are involved.
+**Consequences:** the Supabase "Reset password" email template must include `{{ .Token }}`, which on a new free project needs custom SMTP first. The app uses the implicit auth flow because no redirect links are involved.
