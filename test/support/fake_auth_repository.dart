@@ -60,18 +60,5 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> sendResetCode(String email) => _run('sendResetCode $email');
-
-  @override
-  Future<void> resetPassword({
-    required String email,
-    required String code,
-    required String newPassword,
-  }) async {
-    await _run('resetPassword $email $code');
-    emit(AuthUser(id: '1', email: email, name: 'Priya Nair'));
-  }
-
-  @override
-  Future<void> cancelReset() async => calls.add('cancelReset');
+  Future<void> sendResetLink(String email) => _run('sendResetLink $email');
 }

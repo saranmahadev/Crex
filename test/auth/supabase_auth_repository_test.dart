@@ -149,42 +149,17 @@ void main() {
     expect(r.currentUser, isNull);
   });
 
-  test('AUTH-16 no user or saved session until the password is set', () async {
-    var rejectPassword = true;
-    var verifications = 0;
+  test('AUTH-14 asks Supabase to email a reset link', () async {
+    late http.Request sent;
     final r = repo((request) async {
-      if (request.url.path.endsWith('/verify')) {
-        verifications++;
-        return json(session);
-      }
-      if (request.method == 'PUT') {
-        return rejectPassword
-            ? json({'error_code': 'same_password', 'msg': 'same'}, 422)
-            : json(user);
-      }
+      sent = request;
       return json({});
     });
-    final seen = <AuthUser?>[];
-    r.changes.listen(seen.add);
-    Future<void> reset() => r.resetPassword(
-      email: 'priya@example.com',
-      code: '123456',
-      newPassword: 'newcricket1',
+    await r.sendResetLink('priya@example.com');
+    expect(sent.url.path, endsWith('/recover'));
+    expect(
+      (jsonDecode(sent.body) as Map<String, dynamic>)['email'],
+      'priya@example.com',
     );
-
-    expect(await failure(reset), AuthFailure.samePassword);
-    await pumpEventQueue();
-    await storage.persistSession('recovery session');
-    expect(seen.whereType<AuthUser>(), isEmpty);
-    expect(r.currentUser, isNull);
-    expect(await storage.hasAccessToken(), isFalse);
-
-    rejectPassword = false;
-    await reset();
-    await pumpEventQueue();
-    expect(verifications, 1, reason: 'a code works only once');
-    expect(r.currentUser?.email, 'priya@example.com');
-    expect(seen.last?.email, 'priya@example.com');
-    expect(await storage.hasAccessToken(), isTrue);
   });
 }

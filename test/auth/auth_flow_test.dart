@@ -178,66 +178,33 @@ void main() {
     expect(find.text('Get started'), findsOneWidget);
   });
 
-  testWidgets('AUTH-14 reset code screen is the same for any email', (
+  Future<void> askForLink(WidgetTester tester, String email) async {
+    await tap(tester, 'I already have an account');
+    await tap(tester, 'Forgot password?');
+    await type(tester, 'email', email);
+    await tap(tester, 'Send link');
+  }
+
+  testWidgets('AUTH-14 the next screen is the same for any email', (
     tester,
   ) async {
     await open(tester);
-    await tap(tester, 'I already have an account');
-    await tap(tester, 'Forgot password?');
-    await type(tester, 'email', 'nobody@example.com');
-    await tap(tester, 'Send code');
-    expect(auth.calls, ['sendResetCode nobody@example.com']);
+    await askForLink(tester, 'nobody@example.com');
+    expect(auth.calls, ['sendResetLink nobody@example.com']);
+    expect(find.text('Check your email'), findsOneWidget);
     expect(
-      find.text('If the email has an account, a code is on its way.'),
+      find.textContaining('If nobody@example.com has an account'),
       findsOneWidget,
     );
   });
 
-  testWidgets('AUTH-15 code and new password sign in', (tester) async {
+  testWidgets('AUTH-17 send again or go back to log in', (tester) async {
     await open(tester);
-    await tap(tester, 'I already have an account');
-    await tap(tester, 'Forgot password?');
-    await type(tester, 'email', 'priya@example.com');
-    await tap(tester, 'Send code');
-    await type(tester, 'code', '123456');
-    await type(tester, 'password', 'newcricket1');
-    auth.failWith = AuthFailure.invalidCode;
-    await tap(tester, 'Save and log in');
-    expect(find.text('That code is wrong or has expired.'), findsOneWidget);
-    auth.failWith = null;
-    await tap(tester, 'Save and log in');
-    expect(find.text('Log out'), findsOneWidget);
-  });
-
-  testWidgets('AUTH-16 leaving the reset screen cancels it', (tester) async {
-    await open(tester);
-    await tap(tester, 'I already have an account');
-    await tap(tester, 'Forgot password?');
-    await type(tester, 'email', 'priya@example.com');
-    await tap(tester, 'Send code');
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(auth.calls, contains('cancelReset'));
-  });
-
-  testWidgets('AUTH-16 cannot leave while the reset is being saved', (
-    tester,
-  ) async {
-    await open(tester);
-    await tap(tester, 'I already have an account');
-    await tap(tester, 'Forgot password?');
-    await type(tester, 'email', 'priya@example.com');
-    await tap(tester, 'Send code');
-    await type(tester, 'code', '123456');
-    await type(tester, 'password', 'newcricket1');
-    auth.hold = Completer<void>();
-    await tester.tap(find.byKey(const Key('submit')));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('New password'), findsWidgets);
-    expect(auth.calls, isNot(contains('cancelReset')));
-    auth.hold!.complete();
-    await tester.pumpAndSettle();
+    await askForLink(tester, 'priya@example.com');
+    await tap(tester, 'Send it again');
+    expect(find.text('Send link'), findsOneWidget);
+    await tap(tester, 'Send link');
+    await tap(tester, 'Back to log in');
+    expect(find.text('Welcome back'), findsOneWidget);
   });
 }
