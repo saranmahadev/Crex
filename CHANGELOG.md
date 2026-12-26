@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Voice and video calls during the auction, straight from phone to phone, for up to 10 people.
+- Voice first, Balanced and All cameras modes, with the speaker picked automatically and video lowered on a weak network.
+- Auctioneer controls: start and end, mode, mute, block a mic or camera, ask to speak, remove and let back in.
+- Bidding stays in reach on the call, data used is measured, and calls continue in the background on Android.
+
 ## 1.0.0-rc.1
 - Profile settings: name, password, log out everywhere, sound and alert switches, account deletion.
 - App lock with the phone's fingerprint, face or PIN.

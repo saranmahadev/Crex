@@ -17,4 +17,4 @@ Crex Points (CP). 1 CP stands for one rupee. CP cannot be bought, sold or cashed
 Accounts, rooms with joining codes, teams with purses, configurable rules, player pool with sheet import, live server-side bidding, Right to Match and retention, auctioneer overrides, results, history, export and reconnection.
 
 ## V1 excludes
-Audio and video calls, player trades, handing over the auctioneer role, automatic bidding, tournaments, match scheduling, live scores, analytics, AI, payments.
+Player trades, handing over the auctioneer role, automatic bidding, tournaments, match scheduling, live scores, analytics, AI, payments.

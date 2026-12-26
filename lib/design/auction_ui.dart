@@ -94,6 +94,16 @@ class CpAmount extends StatelessWidget {
 }
 
 /// Dark header, scrolling body and actions pinned to the bottom.
+/// Shows [banner] under the header of every page below it in the tree.
+class PageBanner extends InheritedWidget {
+  const PageBanner({super.key, required this.banner, required super.child});
+
+  final Widget banner;
+
+  @override
+  bool updateShouldNotify(PageBanner oldWidget) => banner != oldWidget.banner;
+}
+
 class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
@@ -121,6 +131,9 @@ class AppPage extends StatelessWidget {
     body: Column(
       children: [
         _header(context),
+        if (context.dependOnInheritedWidgetOfExactType<PageBanner>()
+            case final page?)
+          page.banner,
         if (tabs != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

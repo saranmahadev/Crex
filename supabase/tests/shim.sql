@@ -17,3 +17,15 @@ grant execute on function auth.uid() to anon, authenticated;
 -- Supabase grants everything by default; the migrations must take it back.
 alter default privileges in schema public grant all on tables to anon, authenticated;
 create publication supabase_realtime;
+-- Realtime broadcast from the database.
+create schema realtime;
+create table realtime.messages (id serial, topic text, event text, payload jsonb, private boolean);
+alter table realtime.messages enable row level security;
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+returns void language sql as
+  $$ insert into realtime.messages (topic, event, payload, private) values (topic, event, payload, private) $$;
+create function realtime.topic() returns text language sql stable as
+  $$ select nullif(current_setting('realtime.topic', true), '') $$;
+grant usage on schema realtime to anon, authenticated;
+grant select on realtime.messages to authenticated;
+grant execute on function realtime.topic() to authenticated;

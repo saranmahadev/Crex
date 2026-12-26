@@ -7,6 +7,15 @@ const allowed = {
   'android.permission.RECEIVE_BOOT_COMPLETED', // keeps them after a restart
   'android.permission.USE_BIOMETRIC', // app lock
   'android.permission.VIBRATE', // notifications and cues
+  'android.permission.CAMERA', // calls
+  'android.permission.RECORD_AUDIO', // calls
+  'android.permission.MODIFY_AUDIO_SETTINGS', // speaker or earpiece
+  'android.permission.ACCESS_NETWORK_STATE', // finding a direct route
+  'android.permission.BLUETOOTH', // headsets, up to Android 11
+  'android.permission.BLUETOOTH_CONNECT', // headsets
+  'android.permission.FOREGROUND_SERVICE', // calls in the background
+  'android.permission.FOREGROUND_SERVICE_MICROPHONE',
+  'android.permission.FOREGROUND_SERVICE_CAMERA',
 };
 
 /// Returns one message per problem found in an Android manifest.

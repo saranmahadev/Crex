@@ -18,6 +18,10 @@ const privacyPolicy = <(String, String)>[
     'With Supabase, our database provider. There are no advertisements, tracking or payments in Crex.',
   ),
   (
+    'Calls',
+    'Voice and video go straight from phone to phone, encrypted, and are not recorded or kept by Crex. Because the connection is direct, people on a call can learn your network address.',
+  ),
+  (
     'On your phone',
     'Your sign-in and settings. Start reminders are set on the phone itself.',
   ),

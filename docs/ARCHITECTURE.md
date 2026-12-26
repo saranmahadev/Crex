@@ -19,6 +19,7 @@ supabase/
 ```
 
 - Screens depend on `AuthRepository` and `AuctionRepository`; tests pass fakes.
+- Calls live in `lib/call/`: media goes phone to phone, and Supabase only carries signalling and who is on the call. See `specs/decisions/0005-peer-to-peer-calls.md`.
 - The server runs the auction. The app calls functions and redraws from `room_snapshot`; see `specs/decisions/0004-server-run-auctions.md`.
 - `AuthGate` follows the signed-in user and closes open screens when it changes.
 - The session lives in secure storage. Passwords are reset on the web page, not in the app.

@@ -9,4 +9,4 @@
 | 5. Auctioneer control | Recall, overrides, accelerated round, Right to Match | Reversing a sale leaves every balance correct | In progress |
 | 6. Results and recovery | Squads, history, export, reconnection | A dropped phone returns to the exact state | In progress |
 | 7. Release | Email setup, security review, builds | A real auction finishes without a workaround | 1.0.0-rc.1 in preparation |
-| Later | Audio and video calls | Decided after release | Not planned |
+| 8. Calls | Peer-to-peer voice and video during the auction | A real auction with calls on up to 10 phones | Built; not yet tried on real phones |
