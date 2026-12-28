@@ -14,10 +14,8 @@ void main() {
 
   test('an extra permission is reported', () {
     final xml =
-        '$ok<uses-permission android:name="android.permission.READ_CONTACTS"/>';
-    expect(checkManifest(xml), [
-      'not allowed: android.permission.READ_CONTACTS',
-    ]);
+        '$ok<uses-permission android:name="android.permission.CAMERA"/>';
+    expect(checkManifest(xml), ['not allowed: android.permission.CAMERA']);
   });
 
   test('a missing permission and backup flag are reported', () {

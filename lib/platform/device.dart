@@ -16,11 +16,6 @@ abstract interface class Device {
 
   /// Hides the app in the recent-apps list and blocks screenshots.
   Future<void> hidePreview(bool hide);
-
-  /// Keeps a call running when the app is in the background.
-  Future<void> callService(bool on, {bool camera = false});
-
-  Future<void> openAppSettings();
 }
 
 class PhoneDevice implements Device {
@@ -53,13 +48,6 @@ class PhoneDevice implements Device {
 
   @override
   Future<void> hidePreview(bool hide) => _invoke('hidePreview', hide);
-
-  @override
-  Future<void> callService(bool on, {bool camera = false}) =>
-      _invoke('callService', {'on': on, 'camera': camera});
-
-  @override
-  Future<void> openAppSettings() => _invoke('appSettings');
 
   Future<void> _invoke(String method, [Object? argument]) async {
     try {

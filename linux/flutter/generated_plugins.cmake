@@ -6,7 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   app_links_linux
   audioplayers_linux
   flutter_secure_storage_linux
-  flutter_webrtc
   url_launcher_linux
 )
 

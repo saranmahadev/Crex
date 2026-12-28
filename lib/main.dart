@@ -6,10 +6,6 @@ import 'app/startup.dart';
 import 'auction/data/supabase_auction_repository.dart';
 import 'auth/secure_session_storage.dart';
 import 'auth/supabase_auth_repository.dart';
-import 'call/call_repository.dart';
-import 'call/media.dart';
-import 'call/supabase_call_repository.dart';
-import 'call/webrtc_media.dart';
 import 'config/env.dart';
 
 void main() {
@@ -31,8 +27,8 @@ Future<Services> _connect() async {
       detectSessionInUri: false,
     ),
   );
-  final auctions = SupabaseAuctionRepository(supabase.client);
-  MediaEngine.instance = WebRtcEngine();
-  CallRepository.instance = SupabaseCallRepository(supabase.client, auctions);
-  return Services(SupabaseAuthRepository(supabase.client.auth), auctions);
+  return Services(
+    SupabaseAuthRepository(supabase.client.auth),
+    SupabaseAuctionRepository(supabase.client),
+  );
 }

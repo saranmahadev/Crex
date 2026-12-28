@@ -42,14 +42,6 @@ class FakePhone implements LocalStore, Device, Notifier {
 
   @override
   Future<void> openSecuritySettings() async => settingsOpened = true;
-  bool inCall = false;
-
-  @override
-  Future<void> callService(bool on, {bool camera = false}) async => inCall = on;
-
-  @override
-  Future<void> openAppSettings() async => settingsOpened = true;
-
   @override
   Future<void> hidePreview(bool hide) async => previewHidden = hide;
 
