@@ -72,6 +72,41 @@ class SupabaseAuctionRepository implements AuctionRepository {
   }
 
   @override
+  Stream<Reaction> reactions(String room) {
+    late final StreamController<Reaction> controller;
+    RealtimeChannel? channel;
+    controller = StreamController<Reaction>(
+      onListen: () async {
+        // A private channel: only people let into the room are sent these.
+        await _client.realtime.setAuth(
+          _client.auth.currentSession?.accessToken,
+        );
+        if (controller.isClosed || !controller.hasListener) return;
+        channel = _client
+            .channel(
+              'react:$room',
+              opts: const RealtimeChannelConfig(private: true),
+            )
+            .onBroadcast(
+              event: 'react',
+              callback: (message) {
+                final inner = message['payload'];
+                final m = inner is Map ? inner : message;
+                final emoji = m['emoji'];
+                if (emoji is! String) return;
+                controller.add(Reaction(emoji, '${m['name'] ?? ''}'));
+              },
+            )
+            .subscribe();
+      },
+      onCancel: () async {
+        if (channel case final open?) await _client.removeChannel(open);
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
   Stream<void> alertChanges() {
     late final StreamController<void> controller;
     RealtimeChannel? channel;

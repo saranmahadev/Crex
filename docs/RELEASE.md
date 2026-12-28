@@ -1,6 +1,6 @@
 # Releasing
 
-Everything here works from a phone browser. Releases are Android only.
+Everything here works from a phone browser. A release holds the Android APKs and the Windows installer and zip.
 
 ## Once: the signing key
 The key proves that an update comes from you. It is made on GitHub and never shown.
@@ -22,6 +22,13 @@ The backup is encrypted, but anyone signed in to GitHub can download it from a p
 ## Each release
 1. Set the version in `pubspec.yaml` (for example `1.0.0-rc.2+3`), `lib/account/legal.dart` and a new `CHANGELOG.md` heading, and merge to `master`.
 2. Actions, **Release**, Run workflow.
-3. The APKs appear under Releases. A version with a hyphen is marked as a pre-release.
+3. The APKs and Windows files appear under Releases. A version with a hyphen is marked as a pre-release.
+
+Each file is also added under a fixed name (`crex-android.apk`, `crex-android-older-phones.apk`, `crex-windows-setup.exe`, `crex-windows.zip`). The website links to `releases/latest/download/<name>`, so keep these names. GitHub does not count a pre-release as latest.
+
+## A Windows test copy
+Change the text in `.github/windows-test` on a `claude/` branch and push. The **Windows build** run has the installer and zip as `crex-windows`, kept for 7 days. It does not publish anything.
+
+Windows says "unknown publisher" the first time, because the app has no paid certificate: choose More info, then Run anyway.
 
 Anyone who can push to the repository can write a workflow that reads its secrets, so review changes under `.github/`.

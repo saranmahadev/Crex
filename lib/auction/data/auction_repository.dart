@@ -8,6 +8,9 @@ abstract interface class AuctionRepository {
   /// Fires whenever something in the room changes.
   Stream<void> changes(String room);
 
+  /// Reactions people in the room send, as they arrive.
+  Stream<Reaction> reactions(String room);
+
   /// Fires whenever one of the reader's alerts is added.
   Stream<void> alertChanges();
 
@@ -16,6 +19,13 @@ abstract interface class AuctionRepository {
 
   /// Stores a player photo and returns its address.
   Future<String> uploadPhoto(String room, Uint8List bytes, String extension);
+}
+
+/// One reaction from someone in the room.
+class Reaction {
+  const Reaction(this.emoji, this.name);
+  final String emoji;
+  final String name;
 }
 
 /// A refusal or failure, named by a short code.
@@ -79,6 +89,10 @@ const _messages = {
   'accel_off': 'The accelerated round is switched off.',
   'practising': 'End the practice first.',
   'bad_request': 'That cannot be done now.',
+  'bad_step': 'Boost in whole steps of the bid ladder.',
+  'reactions_off': 'Reactions are switched off.',
+  'reactions_paused': 'The auctioneer has paused your reactions.',
+  'too_fast': 'Wait a moment before reacting again.',
   'reauth': 'Enter your password again.',
   'live_auction': 'Finish your live auction first.',
 };

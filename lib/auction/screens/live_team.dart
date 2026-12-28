@@ -6,16 +6,21 @@ import '../../feedback/cues.dart';
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
 import '../../design/auction_ui.dart';
+import '../../design/live_keys.dart';
 import '../data/models.dart';
 import '../data/room_controller.dart';
 import '../money.dart';
 import 'block.dart';
+import 'boost.dart';
 import 'common.dart';
+import 'plan.dart';
 import 'players.dart';
+import 'reactions.dart';
 import 'results.dart';
 import 'rules.dart';
 
@@ -70,8 +75,8 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     _wasLeading = lot?.leader == s.myTeamId ? lot?.id : null;
     if (lot != null && lot.id != _seenLot) {
       _armed = null;
-      if (_seenLot != null && (s.plans[lot.player]?.starred ?? false)) {
-        _later('A player you starred is up');
+      if (_seenLot != null && (s.plans[lot.player]?.planned ?? false)) {
+        _later('A player in your plan is up');
       }
       _seenLot = lot.id;
     }
@@ -117,73 +122,95 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     await act(context, c, 'place_bid', {'lot': lot.id, 'amount': amount});
   }
 
+  /// Whether the Bid button would send a bid right now.
+  bool get _canBid {
+    final s = c.snapshot!;
+    final lot = s.openLot;
+    return s.canBid &&
+        lot != null &&
+        lot.status == 'open' &&
+        lot.blocked == null &&
+        !lot.closed &&
+        lot.leader != s.myTeamId &&
+        !s.paused &&
+        !c.busy &&
+        c.problem == null &&
+        (lot.endsAt == null || c.until(lot.endsAt!) > Duration.zero);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (context, _) {
       final s = c.snapshot!;
       final team = s.myTeam;
-      return AppPage(
-        title: team?.name ?? s.name,
-        subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
-        trailing: _trailing(team),
-        tabs: Segments(
-          options: const {
-            _Tab.now: 'Now',
-            _Tab.squad: 'Squad',
-            _Tab.teams: 'Teams',
-            _Tab.players: 'Players',
-            _Tab.feed: 'Feed',
+      return LiveKeys(
+        keys: {
+          LogicalKeyboardKey.enter: () {
+            final lot = c.snapshot!.openLot;
+            if (lot != null && _canBid) _bid(lot, lot.nextAmount);
           },
-          value: _tab,
-          onChanged: (t) => setState(() => _tab = t),
-        ),
-        footer: team == null ? const [] : _bidBar(s, team),
-        body: switch (_tab) {
-          _Tab.now => _list(_now(s)),
-          _Tab.squad => _list([
-            _mini(s),
-            ...squadView(context, c, s, s.myTeamId!),
-          ]),
-          _Tab.teams => _list([_mini(s), _teams(s)]),
-          _Tab.players => PlayerList(
-            snapshot: s,
-            header: [
-              _mini(s),
-              ButtonRow([
-                if (s.canBid)
-                  ActionButton.plain(
-                    'My plan',
-                    onPressed: () =>
-                        push(context, WatchlistScreen(controller: c)),
-                  ),
-                if (s.rules.text('upcoming') != 'none')
-                  ActionButton.plain(
-                    'Coming up',
-                    onPressed: () =>
-                        push(context, ComingUpScreen(controller: c)),
-                  ),
-                ActionButton.plain(
-                  'Rules',
-                  onPressed: () =>
-                      push(context, RulesViewScreen(controller: c)),
-                ),
-              ]),
-            ],
-            row: (p) => playerRow(
-              s,
-              p,
-              trailing: s.plans[p.id]?.starred ?? false
-                  ? const Icon(Icons.star, semanticLabel: 'Starred')
-                  : null,
-              onTap: () => push(
-                context,
-                PlayerProfileScreen(controller: c, playerId: p.id),
-              ),
-            ),
-          ),
-          _Tab.feed => _list([_mini(s), ..._feed(s)]),
+          LogicalKeyboardKey.keyB: () {
+            final lot = c.snapshot!.openLot;
+            if (lot != null && _canBid) {
+              showBoost(context, c, planned: s.plans[lot.player]?.target);
+            }
+          },
         },
+        child: ReactionLayer(
+          controller: c,
+          child: AppPage(
+            title: team?.name ?? s.name,
+            subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
+            trailing: _trailing(team),
+            tabs: Segments(
+              options: const {
+                _Tab.now: 'Now',
+                _Tab.squad: 'Squad',
+                _Tab.teams: 'Teams',
+                _Tab.players: 'Players',
+                _Tab.feed: 'Feed',
+              },
+              value: _tab,
+              onChanged: (t) => setState(() => _tab = t),
+            ),
+            footer: team == null ? const [] : _bidBar(s, team),
+            body: switch (_tab) {
+              _Tab.now => _list(_now(s)),
+              _Tab.squad => _list([
+                _mini(s),
+                ...squadView(context, c, s, s.myTeamId!),
+              ]),
+              _Tab.teams => _list([_mini(s), _teams(s)]),
+              _Tab.players => PlayerList(
+                snapshot: s,
+                header: [_mini(s)],
+                actions: [
+                  if (s.canBid)
+                    SquareButton(
+                      label: 'My plan',
+                      colour: AppColors.accent,
+                      badge: plannedPlayers(s).length,
+                      onPressed: () => push(context, PlanScreen(controller: c)),
+                      child: const Icon(Icons.assignment_outlined),
+                    ),
+                ],
+                row: (p) => playerRow(
+                  s,
+                  p,
+                  trailing: s.plans[p.id]?.planned ?? false
+                      ? const Icon(Icons.star, semanticLabel: 'In your plan')
+                      : null,
+                  onTap: () => push(
+                    context,
+                    PlayerProfileScreen(controller: c, playerId: p.id),
+                  ),
+                ),
+              ),
+              _Tab.feed => _list([_mini(s), ..._feed(s)]),
+            },
+          ),
+        ),
       );
     },
   );
@@ -193,6 +220,7 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     children: [
       if (team?.purse != null)
         CpAmount(team!.purse!, size: 18, color: AppColors.accent),
+      RulesButton(controller: c),
       const SoundButton(),
     ],
   );
@@ -280,25 +308,20 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
           'Next player soon',
           'The auctioneer puts up the next player.',
         ),
-        if (s.queue.isNotEmpty) ...[
-          const Heading('Coming up'),
-          ListCard([
-            for (final p in s.queue.take(5))
-              RowItem(
-                lead: Avatar(p.initials, photo: p.photoUrl),
-                title: p.name,
-                subtitle: '${p.roleName} · ${formatCp(p.basePrice)}',
-                onTap: () => push(
-                  context,
-                  PlayerProfileScreen(controller: c, playerId: p.id),
-                ),
-              ),
+        if (mine != null)
+          StatRow([
+            (
+              'Your squad',
+              '${s.squad(mine.id).length} of ${s.rules.number('squad_max')}',
+            ),
+            (
+              'Most you can bid',
+              mine.maxBid == null ? '-' : formatCp(mine.maxBid!),
+            ),
           ]),
-        ],
         ..._shortlistPrompt(s),
       ];
     }
-    final target = s.plans[player.id]?.target;
     return [
       ...common,
       ..._rtmPrompt(s, lot),
@@ -311,18 +334,11 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
         ),
       ),
       PriceCard(controller: c, snapshot: s),
-      if (target != null && lot.nextAmount > target)
-        Callout(
-          'Past your target of ${formatCp(target)}',
-          'You can still bid. Only your team sees this.',
-        )
-      else if (target != null)
-        Text('Your target: ${formatCp(target)}', style: muted),
+      ...planSupport(context, c, s, player, lot),
       if (lot.bids.isNotEmpty) ...[
         const Heading('Bids'),
         BidList(snapshot: s, lot: lot),
       ],
-      if (s.queue.isNotEmpty) Text('Next: ${s.queue.first.name}', style: muted),
     ];
   }
 
@@ -477,7 +493,20 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
       ],
     );
     final lot = s.openLot;
-    if (!s.canBid || lot == null || lot.status != 'open') return [facts];
+    final react = mayReact(s) ? ReactButton(controller: c) : null;
+    if (!s.canBid || lot == null || lot.status != 'open') {
+      return [
+        if (react == null)
+          facts
+        else
+          Row(
+            children: [
+              Expanded(child: facts),
+              react,
+            ],
+          ),
+      ];
+    }
     final leading = lot.leader == team.id;
     final amount = lot.nextAmount;
     return [
@@ -504,35 +533,35 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
                   _ => 'You cannot bid on this player',
                 };
           final offline = c.problem != null;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          final ready = reason == null && !offline && !c.busy;
+          return Row(
             spacing: 8,
             children: [
-              ActionButton(
-                reason ??
-                    '${_armed == amount ? 'Tap again to bid' : 'Bid'} ${formatCp(amount)}',
-                onPressed: reason != null || offline || c.busy
-                    ? null
-                    : () => _bid(lot, amount),
-              ),
-              if (reason == null && !offline && s.rules.on('jump_bids'))
-                ActionButton.plain(
-                  'Bid more',
-                  onPressed: () async {
-                    final jump = await askAmount(
-                      context,
-                      'Your bid',
-                      initial: amount,
-                      action: 'Bid',
-                    );
-                    if (jump != null && mounted) {
-                      await act(context, c, 'place_bid', {
-                        'lot': lot.id,
-                        'amount': jump,
-                      });
-                    }
-                  },
+              Expanded(
+                child: SizedBox(
+                  height: 64,
+                  child: ActionButton(
+                    reason ??
+                        '${_armed == amount ? 'Tap again to bid' : 'Bid'} ${formatCp(amount)}',
+                    onPressed: ready ? () => _bid(lot, amount) : null,
+                  ),
                 ),
+              ),
+              SquareButton(
+                label: 'Boost your bid',
+                size: 64,
+                colour: ready ? AppColors.primary : AppColors.background,
+                ink: ready ? AppColors.accent : AppColors.muted,
+                onPressed: ready
+                    ? () => showBoost(
+                        context,
+                        c,
+                        planned: s.plans[lot.player]?.target,
+                      )
+                    : null,
+                child: const Icon(Icons.bolt),
+              ),
+              ?react,
             ],
           );
         },
@@ -628,51 +657,5 @@ class _ShortlistScreenState extends State<ShortlistScreen> {
         ],
       );
     },
-  );
-}
-
-/// The players still to come, as far as the auctioneer lets teams see.
-class ComingUpScreen extends StatelessWidget {
-  const ComingUpScreen({super.key, required this.controller});
-
-  final RoomController controller;
-
-  @override
-  Widget build(BuildContext context) => RoomView(
-    controller,
-    builder: (context, s) => AppPage(
-      title: 'Coming up',
-      subtitle: s.rules.text('upcoming') == 'set'
-          ? 'The current set'
-          : 'In running order',
-      children: [
-        if (s.queue.isEmpty)
-          const EmptyState(
-            '0',
-            'Nothing to show',
-            'No player is waiting in this set.',
-          ),
-        if (s.queue.isNotEmpty)
-          ListCard([
-            for (var i = 0; i < s.queue.length; i++)
-              RowItem(
-                lead: Avatar('${i + 1}', size: 34),
-                title: s.queue[i].name,
-                subtitle:
-                    '${s.queue[i].roleName} · ${formatCp(s.queue[i].basePrice)}',
-                trailing: s.plans[s.queue[i].id]?.starred ?? false
-                    ? const Icon(Icons.star, semanticLabel: 'Starred')
-                    : null,
-                onTap: () => push(
-                  context,
-                  PlayerProfileScreen(
-                    controller: controller,
-                    playerId: s.queue[i].id,
-                  ),
-                ),
-              ),
-          ]),
-      ],
-    ),
   );
 }

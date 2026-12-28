@@ -65,6 +65,7 @@ S = {
  'resume':    mix((0,.6,bell(C5,.25,.07)), (.11,.6,bell(G5,.4,.12))),
  'refused':   mix((0,.6,tone(150,.12,.09,((1,1),(3,.3)))), (.15,.6,tone(150,.16,.09,((1,1),(3,.3))))),
  'welcome':   mix((0,.6,bell(C5,.3,.1)), (.12,.6,bell(G5,.3,.1)), (.24,.6,bell(C6,.7,.25))),
+ 'react':     mix((0,.5,knock(700,.5)), (.02,.25,bell(E6,.14,.04))),
 }
 for name,s in S.items():
     peak=max(abs(v) for v in s)

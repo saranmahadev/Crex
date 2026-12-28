@@ -16,6 +16,7 @@ import '../design/app_colors.dart';
 import '../design/auction_ui.dart';
 import '../design/widgets.dart';
 import '../feedback/cues.dart';
+import '../platform/kind.dart';
 import '../platform/local_store.dart';
 import 'app_lock.dart';
 import 'legal.dart';
@@ -325,12 +326,13 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen> {
               prefs.sound,
               (v) => cues.update(prefs.copyWith(sound: v)),
             ),
-            toggle(
-              'Vibration',
-              null,
-              prefs.haptics,
-              (v) => cues.update(prefs.copyWith(haptics: v)),
-            ),
+            if (!isDesktop)
+              toggle(
+                'Vibration',
+                null,
+                prefs.haptics,
+                (v) => cues.update(prefs.copyWith(haptics: v)),
+              ),
             toggle(
               'Clock ticks',
               'The last five seconds',
@@ -340,15 +342,16 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen> {
           ]),
           const Heading('Alerts'),
           ListCard([
-            toggle(
-              'Start reminders',
-              '1 hour and 10 minutes before',
-              _reminders,
-              (v) {
-                setState(() => _reminders = v);
-                Reminders.instance.setOn(v);
-              },
-            ),
+            if (!isDesktop)
+              toggle(
+                'Start reminders',
+                '1 hour and 10 minutes before',
+                _reminders,
+                (v) {
+                  setState(() => _reminders = v);
+                  Reminders.instance.setOn(v);
+                },
+              ),
             toggle(
               'Alerts while Crex is open',
               'At the top of the screen',
@@ -362,8 +365,10 @@ class _SoundAlertsScreenState extends State<SoundAlertsScreen> {
               },
             ),
           ]),
-          const Text(
-            'A closed phone only gets start reminders. Other alerts wait for you in the list.',
+          Text(
+            isDesktop
+                ? 'Alerts show while Crex is open and wait for you in the list.'
+                : 'A closed phone only gets start reminders. Other alerts wait for you in the list.',
             style: muted,
           ),
         ],

@@ -46,9 +46,8 @@ Tests cover the database rules and the screens against a stand-in server. `[?]` 
 
 ## Team owner
 - [x] BID-9 Players: the whole pool with search, filters, stats and status.
-- [x] BID-10 Coming up: the current set and upcoming players.
 - [x] BID-12 Rules: the settings in force, with changes highlighted.
-- [x] BID-13 Star players to watch and get an alert when one comes up.
+- [x] BID-13 A team is alerted when a player in its plan comes up.
 - [x] BID-14 Set a private target price, with a warning when bidding passes it.
 - [x] BID-15 Keep private notes on players.
 - [x] BID-16 Budget plan: targets added up against your purse.

@@ -74,7 +74,7 @@ void main() {
       repo.change(at(lot()..addAll({'id': 'lot2', 'player': 'p2'})));
       await tester.pump(const Duration(seconds: 5));
       await settle(tester);
-      expect(find.text('A player you starred is up'), findsOneWidget);
+      expect(find.text('A player in your plan is up'), findsOneWidget);
       expect(heard.sounds, ['outbid', 'starred']);
     },
   );
@@ -84,7 +84,8 @@ void main() {
   ) async {
     await open(tester, room(as: 'owner', change: {'squad_max': 20}));
     repo.answers = {'default_rules': rules};
-    await tap(tester, 'Rules');
+    await tester.tap(find.byTooltip('Rules'));
+    await settle(tester);
     expect(find.text('Changed'), findsOneWidget);
   });
 
@@ -431,7 +432,7 @@ void main() {
         ],
       ),
     );
-    expect(find.textContaining('Past your target of 7 Cr'), findsOneWidget);
+    expect(find.textContaining('Past your max of 7 Cr'), findsOneWidget);
   });
 
   testWidgets('BID-21 RESULT-5 a change on the server replaces what is shown', (
@@ -475,7 +476,7 @@ void main() {
     },
   );
 
-  testWidgets('BID-10 BID-12 teams can open the running order and the rules', (
+  testWidgets('BID-12 the rules open from the top and show what changed', (
     tester,
   ) async {
     await open(
@@ -494,13 +495,9 @@ void main() {
         ],
       ),
     );
-    await tap(tester, 'Players');
-    await tap(tester, 'Coming up');
-    expect(find.text('Liam Hart'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
-    await settle(tester);
     repo.answers = {'default_rules': rules};
-    await tap(tester, 'Rules');
+    await tester.tap(find.byTooltip('Rules'));
+    await settle(tester);
     expect(find.text('Rules in force'), findsOneWidget);
     expect(find.text('Changed'), findsNothing);
     expect(find.text('The auctioneer changed the rules'), findsOneWidget);

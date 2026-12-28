@@ -188,19 +188,9 @@ void main() {
     expect(find.textContaining('cannot fill a squad of 18'), findsOneWidget);
   });
 
-  testWidgets(
-    'BID-13 BID-14 BID-15 a team stars a player with a target and note',
-    (tester) async {
-      await open(tester, room(as: 'owner'));
-      await tap(tester, 'Players');
-      await tap(tester, 'Arjun Verma');
-      await tester.enterText(find.widgetWithText(TextField, '').first, '7 Cr');
-      await tap(tester, 'Save plan');
-      expect(only('set_plan'), containsPair('target', 70000000));
-    },
-  );
-
-  testWidgets('BID-16 the plan adds targets against the purse', (tester) async {
+  testWidgets('BID-16 the budget holds targets and the minimum squad', (
+    tester,
+  ) async {
     await open(
       tester,
       room(
@@ -212,7 +202,9 @@ void main() {
       ),
     );
     await tap(tester, 'My plan');
-    expect(find.text('110 Cr'), findsOneWidget);
+    await tap(tester, 'Budget');
+    // 120 Cr, less 10 Cr of targets and 16 places at 30 L.
+    expect(find.text('105.2 Cr'), findsOneWidget);
   });
 
   testWidgets('TEAM-5 hidden purses are not shown', (tester) async {

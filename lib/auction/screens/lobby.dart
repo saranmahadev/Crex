@@ -12,6 +12,7 @@ import '../data/models.dart';
 import '../data/room_controller.dart';
 import '../money.dart';
 import 'common.dart';
+import 'plan.dart';
 import 'players.dart';
 import 'rules.dart';
 
@@ -505,28 +506,24 @@ class TeamLobbyScreen extends StatelessWidget {
         children: [
           if (mine?.purse != null)
             CpAmount(mine!.purse!, size: 18, color: AppColors.accent),
+          RulesButton(controller: controller),
           const SoundButton(),
         ],
       ),
       footer: [
         ButtonRow([
-          ActionButton.plain(
-            'Rules',
-            onPressed: () =>
-                push(context, RulesViewScreen(controller: controller)),
-          ),
+          if (s.canBid)
+            ActionButton.plain(
+              'My plan',
+              onPressed: () =>
+                  push(context, PlanScreen(controller: controller)),
+            ),
           ActionButton(
             'Players',
             onPressed: () =>
                 push(context, PlayerPoolScreen(controller: controller)),
           ),
         ]),
-        if (s.canBid)
-          ActionButton.plain(
-            'My plan',
-            onPressed: () =>
-                push(context, WatchlistScreen(controller: controller)),
-          ),
       ],
       children: [
         if (controller.problem != null)

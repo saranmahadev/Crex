@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/app_colors.dart';
 import '../design/auction_ui.dart';
+import '../platform/kind.dart';
 import 'cues.dart';
 
 class SoundButton extends StatelessWidget {
@@ -45,11 +46,12 @@ class SoundButton extends StatelessWidget {
               value: prefs.sound,
               onChanged: (v) => cues.update(prefs.copyWith(sound: v)),
             ),
-            SwitchListTile(
-              title: const Text('Vibration'),
-              value: prefs.haptics,
-              onChanged: (v) => cues.update(prefs.copyWith(haptics: v)),
-            ),
+            if (!isDesktop)
+              SwitchListTile(
+                title: const Text('Vibration'),
+                value: prefs.haptics,
+                onChanged: (v) => cues.update(prefs.copyWith(haptics: v)),
+              ),
             SwitchListTile(
               title: const Text('Clock ticks'),
               subtitle: const Text('The last five seconds'),

@@ -47,6 +47,9 @@ class Team {
   String get shortCode => json['short_code'] as String;
   String get colour => json['colour'] as String? ?? '#B7F34A';
   bool get frozen => json['frozen'] as bool? ?? false;
+
+  /// The auctioneer has paused this team's reactions.
+  bool get quiet => json['quiet'] as bool? ?? false;
   String? get owner => json['owner'] as String?;
   String? get ownerMember => json['owner_member'] as String?;
   String? get status => json['status'] as String?;
@@ -123,6 +126,7 @@ class BidEntry {
   String? get team => json['team'] as String?;
   int get amount => _int(json['amount'])!;
   bool get byAuctioneer => json['by_auctioneer'] as bool? ?? false;
+  bool get boost => json['boost'] as bool? ?? false;
 }
 
 class Lot {
@@ -134,6 +138,10 @@ class Lot {
   int get basePrice => _int(json['base_price'])!;
   int? get price => _int(json['price']);
   int get nextAmount => _int(json['next_amount'])!;
+
+  /// The ladder step a boost must be a whole number of.
+  int get step => _int(json['step']) ?? 1;
+  bool get boosted => json['boosted'] as bool? ?? false;
   bool get closed => json['closed'] as bool? ?? false;
   DateTime? get endsAt => _time(json['ends_at']);
   int? get remainingMs => _int(json['remaining_ms']);
@@ -177,7 +185,22 @@ class PlayerPlan {
   bool get starred => json['starred'] as bool? ?? false;
   int? get target => _int(json['target']);
   String? get note => json['note'] as String?;
+
+  /// 'must', 'want', 'cheap' or null.
+  String? get priority => json['priority'] as String?;
+
+  /// The player to chase if this one is lost.
+  String? get backup => json['backup'] as String?;
+
+  /// In the plan, not only a note.
+  bool get planned => starred || priority != null || target != null;
 }
+
+const priorityNames = {
+  'must': 'Must have',
+  'want': 'Want',
+  'cheap': 'If cheap',
+};
 
 /// The auction rules, with the names the server uses.
 class Rules {
@@ -203,6 +226,10 @@ class Snapshot {
       plans = {
         for (final p in _list(json['plans']).map(PlayerPlan.new)) p.player: p,
       },
+      roleTargets = {
+        for (final role in roles.keys)
+          role: ?_int(_map(json['role_targets'])[role]),
+      },
       shortlist = {
         for (final e in _list(json['shortlist']))
           e['player'] as String: _int(e['teams'])!,
@@ -219,6 +246,9 @@ class Snapshot {
   final List<PointEntry> points;
   final Map<String, PlayerPlan> plans;
   final Map<String, int> shortlist;
+
+  /// How many of each role the team aims for.
+  final Map<String, int> roleTargets;
   final Rules rules;
   final Lot? lot;
 
@@ -236,6 +266,9 @@ class Snapshot {
   bool get orderLocked => _room['order_locked'] as bool? ?? false;
   bool get accelerated => _room['accelerated'] as bool? ?? false;
   bool get practice => _room['practice'] as bool? ?? false;
+  bool get reactionsOn => _room['reactions'] as bool? ?? true;
+  bool get watcherReactions => _room['reaction_watchers'] as bool? ?? false;
+  bool get reactionSounds => _room['reaction_sounds'] as bool? ?? false;
   DateTime get serverNow => _time(json['server_now']) ?? DateTime.now();
 
   bool get auctioneer => _me['auctioneer'] as bool? ?? false;

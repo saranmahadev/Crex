@@ -1,4 +1,4 @@
-"""Draws the app icon (stumps inside a C) for Android and iOS.
+"""Draws the app icon (stumps inside a C) for Android, iOS and Windows.
 
 Run: python3 tool/make_icon.py   (needs Pillow)
 """
@@ -50,3 +50,6 @@ for entry in json.loads((ios / "Contents.json").read_text())["images"]:
     points = float(entry["size"].split("x")[0])
     pixels = round(points * int(entry["scale"].rstrip("x")))
     icon(pixels).save(ios / entry["filename"])
+
+sizes = [256, 128, 64, 48, 32, 16]
+icon(256).save(ROOT / "windows/runner/resources/app_icon.ico", sizes=[(n, n) for n in sizes])

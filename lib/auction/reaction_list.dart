@@ -1,0 +1,48 @@
+/// The 40 reactions drawn for Crex. The server accepts exactly these ids.
+library;
+
+/// (id, name, group)
+const reactionList = [
+  ('laugh', 'Howler', 'Faces'),
+  ('cool', 'Ice cool', 'Faces'),
+  ('shock', 'What a price', 'Faces'),
+  ('cry', 'Gutted', 'Faces'),
+  ('angry', 'Fuming', 'Faces'),
+  ('think', 'Hmm', 'Faces'),
+  ('smug', 'Too easy', 'Faces'),
+  ('nervous', 'Sweating', 'Faces'),
+  ('money', 'Splash', 'Faces'),
+  ('sleep', 'Wake me up', 'Faces'),
+  ('wink', 'Watch this', 'Faces'),
+  ('dizzy', 'Stumped', 'Faces'),
+  ('takemoney', 'Take my money', 'Banter'),
+  ('popcorn', 'Popcorn time', 'Banter'),
+  ('facepalm', 'Oh no', 'Banter'),
+  ('mindblown', 'Mind blown', 'Banter'),
+  ('clown', 'Clown bid', 'Banter'),
+  ('rip', 'RIP purse', 'Banter'),
+  ('duck', 'Quack', 'Banter'),
+  ('please', 'Pretty please', 'Banter'),
+  ('party', 'Party time', 'Banter'),
+  ('butterfingers', 'Butterfingers', 'Banter'),
+  ('tea', 'Chai break', 'Banter'),
+  ('sold', 'Sold', 'Auction'),
+  ('paddle', 'I am in', 'Auction'),
+  ('rocket', 'Sky high', 'Auction'),
+  ('fire', 'Bidding war', 'Auction'),
+  ('bag', 'War chest', 'Auction'),
+  ('broke', 'Purse empty', 'Auction'),
+  ('eyes', 'Watching', 'Auction'),
+  ('ice', 'Gone quiet', 'Auction'),
+  ('out', 'I am out', 'Auction'),
+  ('six', 'Six', 'Cricket'),
+  ('four', 'Four', 'Cricket'),
+  ('howzat', 'Howzat', 'Cricket'),
+  ('bowled', 'Clean bowled', 'Cricket'),
+  ('swing', 'Big hit', 'Cricket'),
+  ('trophy', 'Champions', 'Cricket'),
+  ('helmet', 'Bring it on', 'Cricket'),
+  ('clap', 'Well bid', 'Cricket'),
+];
+
+String reactionAsset(String id) => 'assets/emoji/$id.png';
