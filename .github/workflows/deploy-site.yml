@@ -5,6 +5,7 @@ on:
     paths:
       - 'site/**'
       - 'assets/fonts/**'
+      - 'assets/emoji/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 

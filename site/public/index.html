@@ -4,15 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Crex</title>
-<link rel="stylesheet" href="styles.css">
+<title>Crex: live cricket player auctions</title>
+<meta name="description" content="Run a cricket player auction with your friends. One auctioneer, one phone per team. Free for Android and Windows.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="home.css">
 <script src="forward.js"></script>
+<script src="home.js" defer></script>
 </head>
 <body>
-<header>
-  <p class="brand">CREX</p>
-  <h1>Live cricket auctions</h1>
-  <p>With your friends, on your phone.</p>
+<div class="top">
+<div class="wrap">
+<nav>
+  <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28" class="mark">CREX</a>
+  <a class="l" href="#how">How it works</a>
+  <a class="l" href="#features">Features</a>
+  <a class="l" href="#windows">Windows</a>
+  <a class="btn go" href="#download">Download</a>
+</nav>
+<header class="hero" id="top">
+  <div>
+    <h1>Your own cricket player auction, live on every phone.</h1>
+    <p>One auctioneer, one phone for each team. Put players up, watch the bids land and bring the hammer down yourself.</p>
+    <div class="btns">
+      <a class="btn go" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-android.apk">Download for Android</a>
+      <a class="btn ghost" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-windows-setup.exe">Download for Windows</a>
+    </div>
+    <p class="small">Free. Bidding uses Crex Points, so no money changes hands in the app.</p>
+  </div>
+  <div class="lot" aria-label="Try a sample bid">
+    <div class="who"><div class="av">AV</div><div><b>Arjun Verma</b><span>Batter · base 2 Cr · sample player</span></div></div>
+    <div>
+      <div class="lbl">Current bid, in Crex Points</div>
+      <div class="price" id="price" aria-live="polite">4 Cr</div>
+      <div class="lead" id="lead">Rao Royals lead</div>
+    </div>
+    <div class="row">
+      <button class="go" id="bid">Bid 4.25 Cr</button>
+      <button id="boost">Boost +2 Cr</button>
+    </div>
+    <ul class="bids" id="bids"><li><span>Rao Royals</span><span>4 Cr</span></li></ul>
+    <button id="hammer">Sold</button>
+  </div>
 </header>
+</div>
+</div>
+
+<main>
+<section class="wrap" id="how">
+  <h2>An auction night, start to finish</h2>
+  <ol class="night">
+    <li><h3>Set it up</h3><span>Name the auction, set each team's purse and rules, then add players or import a sheet.</span></li>
+    <li><h3>Teams join</h3><span>Share a code. You let each team in and give it its Crex Points.</span></li>
+    <li><h3>Go live</h3><span>Bids appear on every screen. You confirm each player as sold or unsold.</span></li>
+    <li><h3>Keep the record</h3><span>Squads, prices and the full log, saved as one Excel file.</span></li>
+  </ol>
+</section>
+
+<section class="wrap" id="features">
+  <h2>A screen for every seat in the room</h2>
+  <div class="role">
+    <div>
+      <h3>The auctioneer runs it</h3>
+      <ul>
+        <li><b>Clock or hammer</b><span>Let a countdown close bidding, or call going once and going twice yourself.</span></li>
+        <li><b>Hold and recall</b><span>Keep a player back after time ends, or bring back anyone held, unsold or sold.</span></li>
+        <li><b>Put mistakes right</b><span>Reverse or correct a sale and the points go back to the team.</span></li>
+        <li><b>Your rules</b><span>Squad limits, foreign players, bid ladder, retentions, Right to Match and an accelerated round.</span></li>
+      </ul>
+    </div>
+    <figure class="phone"><img src="img/host.webp" alt="The auctioneer screen with the current bid, the list of bids and the controls" width="780" height="1560"></figure>
+  </div>
+  <div class="role flip">
+    <div>
+      <h3>Each team bids with one tap</h3>
+      <ul>
+        <li><b>Bid and Boost</b><span>Take the next step, or jump far past it with a second tap to confirm.</span></li>
+        <li><b>A private plan</b><span>Mark targets, set the most you will pay, name a backup and watch your budget.</span></li>
+        <li><b>Help while bidding</b><span>See the room you have left on a target and what your purse would be.</span></li>
+        <li><b>Sound and vibration</b><span>Know you have been outbid without staring at the screen.</span></li>
+      </ul>
+    </div>
+    <div class="shots"><figure class="phone"><img src="img/team.webp" alt="A team screen with the player, the current bid, the plan and the Bid and Boost buttons" width="780" height="1560"></figure><figure class="phone"><img src="img/plan.webp" alt="A team budget with points held for targets and points free to spend" width="780" height="1560"></figure></div>
+  </div>
+  <div class="role">
+    <div>
+      <h3>Everyone else can follow</h3>
+      <ul>
+        <li><b>Watch only</b><span>Teammates join to see the auction without bidding, if the auctioneer allows it.</span></li>
+        <li><b>Squads and top buys</b><span>See who bought whom and for how much when it ends.</span></li>
+        <li><b>Locked when you step away</b><span>Open Crex with your fingerprint, face or PIN.</span></li>
+      </ul>
+    </div>
+    <figure class="phone"><img src="img/results.webp" alt="The results screen listing each team with its players, spend and purse left" width="780" height="1560"></figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>40 reactions made for the auction table</h2>
+    <p class="sub">Send one while the bidding runs. It floats up on every phone with your team's name, and the auctioneer can switch them off.</p>
+    <ul class="reacts"><li><img src="img/r/laugh.png" alt="" width="64" height="64" loading="lazy"><span>Howler</span></li><li><img src="img/r/cool.png" alt="" width="64" height="64" loading="lazy"><span>Ice cool</span></li><li><img src="img/r/shock.png" alt="" width="64" height="64" loading="lazy"><span>What a price</span></li><li><img src="img/r/cry.png" alt="" width="64" height="64" loading="lazy"><span>Gutted</span></li><li><img src="img/r/angry.png" alt="" width="64" height="64" loading="lazy"><span>Fuming</span></li><li><img src="img/r/think.png" alt="" width="64" height="64" loading="lazy"><span>Hmm</span></li><li><img src="img/r/smug.png" alt="" width="64" height="64" loading="lazy"><span>Too easy</span></li><li><img src="img/r/nervous.png" alt="" width="64" height="64" loading="lazy"><span>Sweating</span></li><li><img src="img/r/money.png" alt="" width="64" height="64" loading="lazy"><span>Splash</span></li><li><img src="img/r/sleep.png" alt="" width="64" height="64" loading="lazy"><span>Wake me up</span></li><li><img src="img/r/wink.png" alt="" width="64" height="64" loading="lazy"><span>Watch this</span></li><li><img src="img/r/dizzy.png" alt="" width="64" height="64" loading="lazy"><span>Stumped</span></li><li><img src="img/r/takemoney.png" alt="" width="64" height="64" loading="lazy"><span>Take my money</span></li><li><img src="img/r/popcorn.png" alt="" width="64" height="64" loading="lazy"><span>Popcorn time</span></li><li><img src="img/r/facepalm.png" alt="" width="64" height="64" loading="lazy"><span>Oh no</span></li><li><img src="img/r/mindblown.png" alt="" width="64" height="64" loading="lazy"><span>Mind blown</span></li><li><img src="img/r/clown.png" alt="" width="64" height="64" loading="lazy"><span>Clown bid</span></li><li><img src="img/r/rip.png" alt="" width="64" height="64" loading="lazy"><span>RIP purse</span></li><li><img src="img/r/duck.png" alt="" width="64" height="64" loading="lazy"><span>Quack</span></li><li><img src="img/r/please.png" alt="" width="64" height="64" loading="lazy"><span>Pretty please</span></li><li><img src="img/r/party.png" alt="" width="64" height="64" loading="lazy"><span>Party time</span></li><li><img src="img/r/butterfingers.png" alt="" width="64" height="64" loading="lazy"><span>Butterfingers</span></li><li><img src="img/r/tea.png" alt="" width="64" height="64" loading="lazy"><span>Chai break</span></li><li><img src="img/r/sold.png" alt="" width="64" height="64" loading="lazy"><span>Sold</span></li><li><img src="img/r/paddle.png" alt="" width="64" height="64" loading="lazy"><span>I am in</span></li><li><img src="img/r/rocket.png" alt="" width="64" height="64" loading="lazy"><span>Sky high</span></li><li><img src="img/r/fire.png" alt="" width="64" height="64" loading="lazy"><span>Bidding war</span></li><li><img src="img/r/bag.png" alt="" width="64" height="64" loading="lazy"><span>War chest</span></li><li><img src="img/r/broke.png" alt="" width="64" height="64" loading="lazy"><span>Purse empty</span></li><li><img src="img/r/eyes.png" alt="" width="64" height="64" loading="lazy"><span>Watching</span></li><li><img src="img/r/ice.png" alt="" width="64" height="64" loading="lazy"><span>Gone quiet</span></li><li><img src="img/r/out.png" alt="" width="64" height="64" loading="lazy"><span>I am out</span></li><li><img src="img/r/six.png" alt="" width="64" height="64" loading="lazy"><span>Six</span></li><li><img src="img/r/four.png" alt="" width="64" height="64" loading="lazy"><span>Four</span></li><li><img src="img/r/howzat.png" alt="" width="64" height="64" loading="lazy"><span>Howzat</span></li><li><img src="img/r/bowled.png" alt="" width="64" height="64" loading="lazy"><span>Clean bowled</span></li><li><img src="img/r/swing.png" alt="" width="64" height="64" loading="lazy"><span>Big hit</span></li><li><img src="img/r/trophy.png" alt="" width="64" height="64" loading="lazy"><span>Champions</span></li><li><img src="img/r/helmet.png" alt="" width="64" height="64" loading="lazy"><span>Bring it on</span></li><li><img src="img/r/clap.png" alt="" width="64" height="64" loading="lazy"><span>Well bid</span></li></ul>
+  </div>
+</section>
+
+<section class="wrap two">
+  <div>
+    <h2>The whole auction in one Excel file</h2>
+    <p class="sub">A summary, a sheet for each team, every player, the sale order, the points ledger, the log and the rules you used. Teams can export their own report.</p>
+  </div>
+  <div class="book">
+    <div class="tabs"><span class="on">Summary</span><span>Sethi Strikers</span><span>Rao Royals</span><span>All players</span><span>Sale order</span></div>
+    <div class="scroll"><table>
+      <tr><th>Team</th><th class="n">Players</th><th class="n">Spent</th><th class="n">Left</th></tr>
+      <tr><td>Sethi Strikers</td><td class="n">2</td><td class="n">14.5 Cr</td><td class="n">68 Cr</td></tr>
+      <tr><td>Rao Royals</td><td class="n">1</td><td class="n">12 Cr</td><td class="n">74 Cr</td></tr>
+      <tr><td>Harbour Hawks</td><td class="n">1</td><td class="n">7 Cr</td><td class="n">59 Cr</td></tr>
+      <tr><td>Northside Titans</td><td class="n">1</td><td class="n">4 Cr</td><td class="n">81 Cr</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="wrap" id="windows">
+  <h2>Run it from a Windows laptop <span class="sub">(beta)</span></h2>
+  <p class="sub">A wide layout for the auctioneer's table, with the same account and the same auctions as your phone.</p>
+  <figure class="win">
+    <div class="bar"><span>Crex</span><span aria-hidden="true">— ▢ ✕</span></div>
+    <img src="img/windows.webp" alt="The auctioneer console on Windows, with the player on the left and the controls on the right" width="2360" height="1400">
+  </figure>
+  <div class="keys"><span><kbd>Space</kbd>pause or resume</span><span><kbd>Enter</kbd>put up, sold or bid</span><span><kbd>U</kbd>unsold</span><span><kbd>B</kbd>boost</span></div>
+</section>
+
+<section class="wrap" id="download">
+  <h2>Download Crex</h2>
+  <div class="get">
+    <div class="card">
+      <h3>Android</h3>
+      <a class="btn go" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-android.apk">Download APK</a>
+      <a class="alt" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-android-older-phones.apk">Older 32-bit phone? Get this file instead</a>
+      <ol><li>Download the file on your phone.</li><li>Open it, and allow installing from your browser if asked.</li><li>Sign up, then create an auction or join with a code.</li></ol>
+    </div>
+    <div class="card">
+      <h3>Windows 10 and 11 <span class="sub">(beta)</span></h3>
+      <a class="btn go" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-windows-setup.exe">Download installer</a>
+      <a class="alt" href="https://github.com/saranmahadev/Crex/releases/latest/download/crex-windows.zip">No install: download the zip</a>
+      <ol><li>Run the installer.</li><li>If Windows says "unknown publisher", choose More info, then Run anyway.</li><li>Log in with the same account as on your phone.</li></ol>
+    </div>
+  </div>
+  <div class="faq">
+    <details><summary>Does it cost money, or take money?</summary><p>No. Crex Points are only a way to keep score. They cannot be bought, sold or cashed out.</p></details>
+    <details><summary>How many phones do I need?</summary><p>One for the auctioneer and one for each team. Up to ten teams by default, and you can change that.</p></details>
+    <details><summary>Is there an iPhone app?</summary><p>Not yet. Android and Windows for now.</p></details>
+    <details><summary>I forgot my password.</summary><p>Choose Forgot password in the app. We email you a link to set a new one.</p></details>
+    <details><summary>Does it need the internet?</summary><p>Yes. Every phone talks to the same live auction.</p></details>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span class="brand"><img src="img/icon.png" alt="" width="22" height="22" class="mark">CREX</span><span>Live cricket auctions with your friends.</span><a href="https://github.com/saranmahadev/Crex/releases">All releases</a></div></footer>
 </body>
 </html>

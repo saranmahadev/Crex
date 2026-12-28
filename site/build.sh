@@ -15,6 +15,8 @@ rm -rf dist
 cp -r public dist
 mkdir dist/fonts
 cp ../assets/fonts/*.ttf ../assets/fonts/OFL.txt dist/fonts/
+mkdir -p dist/img/r
+cp ../assets/emoji/*.png dist/img/r/
 printf 'window.CREX_CONFIG = { url: "%s", key: "%s" };\n' \
   "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > dist/config.js
 echo "built site/dist"
