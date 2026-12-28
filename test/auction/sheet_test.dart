@@ -95,28 +95,6 @@ void main() {
     expect(rows.single.toServer(), containsPair('set', 'Marquee'));
   });
 
-  test('RESULT-7 results export lists every squad and the unsold', () {
-    final snapshot = Snapshot(
-      room(
-        players: [
-          player(
-            'p1',
-            'Arjun',
-            status: 'sold',
-            team: 't1',
-            price: 50000000,
-            acquired: 'bought',
-          ),
-          player('p2', 'Liam', status: 'unsold'),
-        ],
-      ),
-    );
-    expect(resultsTable(snapshot).skip(1), [
-      ['Sethi Strikers', 'Arjun', 'Batter', '50000000', 'bought'],
-      ['', 'Liam', 'Batter', '', 'unsold'],
-    ]);
-  });
-
   test('POOL-3 pasted lines become rows', () {
     final rows = rowsFromPaste(
       'Arjun, Batter, 2 Cr\n\nLiam\tBowler\t1.5 Cr\nBad line',

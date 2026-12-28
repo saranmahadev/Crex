@@ -160,6 +160,21 @@ String _shown(Rules r, _Field f) => switch (f.kind) {
   _Kind.choice => f.options![r.text(f.key)] ?? r.text(f.key),
 };
 
+/// Every rule in force as (group, label, value), for the report.
+List<(String, String, String)> ruleRows(Rules r) => [
+  for (final MapEntry(key: group, value: fields) in _groups.entries)
+    for (final f in fields)
+      if (f.when == null || r.on(f.when!)) (group, f.label, _shown(r, f)),
+  for (final step in r.ladder)
+    (
+      'Bid ladder',
+      step['below'] == null
+          ? 'Above that'
+          : 'Below ${formatCp((step['below'] as num).toInt())}',
+      '+${formatCp((step['step'] as num).toInt())}',
+    ),
+];
+
 class RulesScreen extends StatelessWidget {
   const RulesScreen({super.key, required this.controller});
 

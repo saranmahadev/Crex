@@ -1,8 +1,6 @@
 /// Squads, top buys, unsold players, the log and exports.
 library;
 
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
@@ -10,8 +8,8 @@ import '../../design/auction_ui.dart';
 import '../data/models.dart';
 import '../data/room_controller.dart';
 import '../money.dart';
-import '../sheet/player_sheet.dart';
 import 'common.dart';
+import 'export.dart';
 import 'players.dart';
 
 /// The text a person shares after the auction.
@@ -173,13 +171,6 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   RoomController get c => widget.controller;
 
-  Future<void> _export() async {
-    final bytes = utf8.encode('\uFEFF${writeCsv(resultsTable(c.snapshot!))}');
-    if (await FileAccess.instance.save('crex-results.csv', bytes) && mounted) {
-      toast(context, 'Results exported');
-    }
-  }
-
   @override
   Widget build(BuildContext context) => RoomView(
     c,
@@ -211,7 +202,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
               onPressed: () =>
                   copyText(context, summaryText(s), 'Summary copied'),
             ),
-            ActionButton.plain('Export sheet', onPressed: _export),
+            ActionButton.plain(
+              'Export Excel',
+              onPressed: () => push(context, ExportScreen(controller: c)),
+            ),
           ]),
           if (mine != null)
             ActionButton(

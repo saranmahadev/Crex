@@ -308,16 +308,6 @@ List<List<String>> poolTable(Snapshot s) => [
 
 String _yes(bool v) => v ? 'Yes' : 'No';
 
-/// Squads and results, one row per sold player, then the unsold.
-List<List<String>> resultsTable(Snapshot s) => [
-  ['Team', 'Player', 'Role', 'Price (CP)', 'How'],
-  for (final t in s.teams)
-    for (final p in s.squad(t.id))
-      [t.name, p.name, p.roleName, '${p.price ?? ''}', p.acquired ?? ''],
-  for (final p in s.players.where((p) => p.status == 'unsold'))
-    ['', p.name, p.roleName, '', 'unsold'],
-];
-
 /// How a row relates to the pool: by Player ID, then by name.
 Player? matchFor(SheetRow row, List<Player> pool) {
   final id = row.cells['Player ID']?.trim() ?? '';
