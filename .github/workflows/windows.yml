@@ -1,0 +1,59 @@
+# Builds the Windows installer and zip. The release calls this. To build a test
+# copy before a release, change .github/windows-test on a claude/ branch.
+name: Windows build
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/windows-test"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    # This image comes with Inno Setup.
+    runs-on: windows-2022
+    env:
+      FLUTTER_VERSION: 3.50.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Flutter
+        shell: bash
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Build
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."; exit 1; }
+          flutter pub get
+          flutter build windows --release \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^+\s]+)').Matches[0].Groups[1].Value
+          $app = "build\windows\x64\runner\Release"
+          # The C++ runtime travels with the app, for computers without it.
+          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item "$env:SystemRoot\System32\$dll" $app
+          }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersion=$version" "/DSource=$PWD\$app" windows\installer\crex.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Move-Item "windows\installer\Output\*.exe" out
+          Compress-Archive -Path "$app\*" -DestinationPath "out\crex-$version-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crex-windows
+          path: out/
+          retention-days: 7
+          if-no-files-found: error

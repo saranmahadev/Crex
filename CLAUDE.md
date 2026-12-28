@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Crex: a real-time cricket player auction app in Flutter (Android and iOS), with Supabase behind it.
+Crex: a real-time cricket player auction app in Flutter (Android, iOS and Windows), with Supabase behind it.
 Read `WORKFLOW.md` and the relevant file in `specs/` before changing anything.
 
 ## Commands

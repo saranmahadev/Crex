@@ -1,16 +1,16 @@
-# Checks, builds and publishes a signed Android release of the version in
-# pubspec.yaml. A version with a hyphen, such as 1.0.0-rc.1, is a pre-release.
+# Checks, builds and publishes a signed Android release and the Windows app for
+# the version in pubspec.yaml. A version with a hyphen, such as 1.0.0-rc.1, is a pre-release.
 name: Release
 on: workflow_dispatch
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
 
 jobs:
-  release:
+  android:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     env:
@@ -51,18 +51,46 @@ jobs:
           flutter build apk --release --split-per-abi \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check the signature and name the files
         run: |
           out=build/app/outputs/flutter-apk
           signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$signer" verify --print-certs "$out/app-arm64-v8a-release.apk" | grep -q "CN=Crex" \
             || { echo "::error::The APK is not signed with the release key."; exit 1; }
-          cp "$out/app-arm64-v8a-release.apk" "crex-$VERSION-arm64.apk"
-          cp "$out/app-armeabi-v7a-release.apk" "crex-$VERSION-older-phones.apk"
+          mkdir dist
+          cp "$out/app-arm64-v8a-release.apk" "dist/crex-$VERSION-arm64.apk"
+          cp "$out/app-armeabi-v7a-release.apk" "dist/crex-$VERSION-older-phones.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crex-android
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
+
+  # After Android, so a failed check costs no Windows time.
+  windows:
+    needs: android
+    uses: ./.github/workflows/windows.yml
+    secrets: inherit
+
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
           flags=()
-          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "v$VERSION" "crex-$VERSION-arm64.apk" "crex-$VERSION-older-phones.apk" \
-            --target "$GITHUB_SHA" --title "Crex $VERSION" --notes-file notes.md "${flags[@]}"
+          case "$version" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "v$version" dist/* \
+            --target "$GITHUB_SHA" --title "Crex $version" --notes-file notes.md "${flags[@]}"

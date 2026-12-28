@@ -15,7 +15,7 @@ Tests cover the database rules and the screens against a stand-in server. `[?]` 
 - [x] SALE-8 Confirm Sold or Unsold. Nothing is final before that.
 - [x] SALE-9 Announce the result to everyone with team and price.
 - [x] SALE-10 Breaks between sets with a visible countdown.
-- [x] SALE-11 Optional jump bids and tap-twice confirmation.
+- [x] SALE-11 Optional tap-twice confirmation. Larger bids are boosts (see v1.md).
 - [x] SALE-12 Optional blind bidding: the leading team is hidden until the sale.
 
 ## Team owner

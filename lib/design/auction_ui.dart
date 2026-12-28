@@ -178,11 +178,14 @@ class AppPage extends StatelessWidget {
   /// Replaces the list built from [children].
   final Widget? body;
 
+  /// From this width the buttons move beside the content.
+  static const wide = 900.0;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Column(
+  Widget build(BuildContext context) {
+    final side = footer.isNotEmpty && MediaQuery.sizeOf(context).width >= wide;
+    final content = Column(
       children: [
-        _header(context),
         if (tabs != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -197,9 +200,44 @@ class AppPage extends StatelessWidget {
               ),
         ),
       ],
+    );
+    // Long lines are hard to read across a whole computer screen.
+    final centred = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: content,
+      ),
+    );
+    return Scaffold(
+      body: Column(
+        children: [
+          _header(context),
+          Expanded(
+            child: side
+                ? Row(
+                    children: [
+                      Expanded(child: centred),
+                      const VerticalDivider(width: 1),
+                      SizedBox(width: 400, child: _sidePanel()),
+                    ],
+                  )
+                : centred,
+          ),
+        ],
+      ),
+      // A bottom bar, so messages appear above the buttons instead of on them.
+      bottomNavigationBar: side || footer.isEmpty ? null : _footer(context),
+    );
+  }
+
+  Widget _sidePanel() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: spaced(footer, 10),
+      ),
     ),
-    // A bottom bar, so messages appear above the buttons instead of on them.
-    bottomNavigationBar: footer.isEmpty ? null : _footer(context),
   );
 
   Widget _footer(BuildContext context) => Padding(

@@ -6,10 +6,12 @@ import '../../feedback/cues.dart';
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
 import '../../design/auction_ui.dart';
+import '../../design/live_keys.dart';
 import '../data/models.dart';
 import '../data/room_controller.dart';
 import '../money.dart';
@@ -120,64 +122,94 @@ class _TeamLiveScreenState extends State<TeamLiveScreen> {
     await act(context, c, 'place_bid', {'lot': lot.id, 'amount': amount});
   }
 
+  /// Whether the Bid button would send a bid right now.
+  bool get _canBid {
+    final s = c.snapshot!;
+    final lot = s.openLot;
+    return s.canBid &&
+        lot != null &&
+        lot.status == 'open' &&
+        lot.blocked == null &&
+        !lot.closed &&
+        lot.leader != s.myTeamId &&
+        !s.paused &&
+        !c.busy &&
+        c.problem == null &&
+        (lot.endsAt == null || c.until(lot.endsAt!) > Duration.zero);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (context, _) {
       final s = c.snapshot!;
       final team = s.myTeam;
-      return ReactionLayer(
-        controller: c,
-        child: AppPage(
-          title: team?.name ?? s.name,
-          subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
-          trailing: _trailing(team),
-          tabs: Segments(
-            options: const {
-              _Tab.now: 'Now',
-              _Tab.squad: 'Squad',
-              _Tab.teams: 'Teams',
-              _Tab.players: 'Players',
-              _Tab.feed: 'Feed',
-            },
-            value: _tab,
-            onChanged: (t) => setState(() => _tab = t),
-          ),
-          footer: team == null ? const [] : _bidBar(s, team),
-          body: switch (_tab) {
-            _Tab.now => _list(_now(s)),
-            _Tab.squad => _list([
-              _mini(s),
-              ...squadView(context, c, s, s.myTeamId!),
-            ]),
-            _Tab.teams => _list([_mini(s), _teams(s)]),
-            _Tab.players => PlayerList(
-              snapshot: s,
-              header: [_mini(s)],
-              actions: [
-                if (s.canBid)
-                  SquareButton(
-                    label: 'My plan',
-                    colour: AppColors.accent,
-                    badge: plannedPlayers(s).length,
-                    onPressed: () => push(context, PlanScreen(controller: c)),
-                    child: const Icon(Icons.assignment_outlined),
+      return LiveKeys(
+        keys: {
+          LogicalKeyboardKey.enter: () {
+            final lot = c.snapshot!.openLot;
+            if (lot != null && _canBid) _bid(lot, lot.nextAmount);
+          },
+          LogicalKeyboardKey.keyB: () {
+            final lot = c.snapshot!.openLot;
+            if (lot != null && _canBid) {
+              showBoost(context, c, planned: s.plans[lot.player]?.target);
+            }
+          },
+        },
+        child: ReactionLayer(
+          controller: c,
+          child: AppPage(
+            title: team?.name ?? s.name,
+            subtitle: s.watcher ? 'Watching · ${s.name}' : s.name,
+            trailing: _trailing(team),
+            tabs: Segments(
+              options: const {
+                _Tab.now: 'Now',
+                _Tab.squad: 'Squad',
+                _Tab.teams: 'Teams',
+                _Tab.players: 'Players',
+                _Tab.feed: 'Feed',
+              },
+              value: _tab,
+              onChanged: (t) => setState(() => _tab = t),
+            ),
+            footer: team == null ? const [] : _bidBar(s, team),
+            body: switch (_tab) {
+              _Tab.now => _list(_now(s)),
+              _Tab.squad => _list([
+                _mini(s),
+                ...squadView(context, c, s, s.myTeamId!),
+              ]),
+              _Tab.teams => _list([_mini(s), _teams(s)]),
+              _Tab.players => PlayerList(
+                snapshot: s,
+                header: [_mini(s)],
+                actions: [
+                  if (s.canBid)
+                    SquareButton(
+                      label: 'My plan',
+                      colour: AppColors.accent,
+                      badge: plannedPlayers(s).length,
+                      onPressed: () => push(context, PlanScreen(controller: c)),
+                      child: const Icon(Icons.assignment_outlined),
+                    ),
+                ],
+                row: (p) => playerRow(
+                  s,
+                  p,
+                  trailing: s.plans[p.id]?.planned ?? false
+                      ? const Icon(Icons.star, semanticLabel: 'In your plan')
+                      : null,
+                  onTap: () => push(
+                    context,
+                    PlayerProfileScreen(controller: c, playerId: p.id),
                   ),
-              ],
-              row: (p) => playerRow(
-                s,
-                p,
-                trailing: s.plans[p.id]?.planned ?? false
-                    ? const Icon(Icons.star, semanticLabel: 'In your plan')
-                    : null,
-                onTap: () => push(
-                  context,
-                  PlayerProfileScreen(controller: c, playerId: p.id),
                 ),
               ),
-            ),
-            _Tab.feed => _list([_mini(s), ..._feed(s)]),
-          },
+              _Tab.feed => _list([_mini(s), ..._feed(s)]),
+            },
+          ),
         ),
       );
     },

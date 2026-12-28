@@ -8,7 +8,7 @@ lib/
   auction/
     data/            AuctionRepository (interface), its Supabase version, models, RoomController
     screens/         lobby, rules, players, import, live views, results
-    sheet/           reading and writing player spreadsheets
+    sheet/           player spreadsheets and the Excel report
   config/            build-time settings
   design/            colours, theme, brand, shared widgets
   home/              signed-in home

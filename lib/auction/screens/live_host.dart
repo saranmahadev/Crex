@@ -4,10 +4,13 @@ library;
 import '../../feedback/sound_button.dart';
 import '../../feedback/cues.dart';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design/app_colors.dart';
 import '../../design/auction_ui.dart';
+import '../../design/live_keys.dart';
+import '../../platform/kind.dart';
 import '../../design/widgets.dart';
 import '../data/models.dart';
 import '../data/room_controller.dart';
@@ -34,94 +37,127 @@ class ConsoleScreen extends StatelessWidget {
       final s = c.snapshot!;
       final lot = s.openLot;
       final waiting = s.members.where((m) => m.status == 'waiting').length;
-      return ReactionLayer(
-        controller: c,
-        child: AppPage(
-          title: s.name,
-          subtitle: [
-            s.practice ? 'Practice run' : 'Auctioneer',
-            if (s.accelerated) 'Accelerated round',
-            if (s.paused) 'Paused',
-          ].join(' · '),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SoundButton(),
-              IconButton(
-                tooltip: 'Results so far',
-                color: AppColors.surface,
-                icon: const Icon(Icons.leaderboard_outlined),
-                onPressed: () => push(context, ResultsScreen(controller: c)),
+      return LiveKeys(
+        keys: _keys(context, s),
+        child: ReactionLayer(
+          controller: c,
+          child: AppPage(
+            title: s.name,
+            subtitle: [
+              s.practice ? 'Practice run' : 'Auctioneer',
+              if (s.accelerated) 'Accelerated round',
+              if (s.paused) 'Paused',
+            ].join(' · '),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SoundButton(),
+                IconButton(
+                  tooltip: 'Results so far',
+                  color: AppColors.surface,
+                  icon: const Icon(Icons.leaderboard_outlined),
+                  onPressed: () => push(context, ResultsScreen(controller: c)),
+                ),
+              ],
+            ),
+            footer: [
+              Countdown(
+                controller: c,
+                deadline: lot?.endsAt,
+                builder: (context, left) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: spaced(_actions(context, s, left), 8),
+                ),
+              ),
+              Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: ActionButton.plain(
+                      'More controls',
+                      onPressed: () =>
+                          push(context, ControlsScreen(controller: c)),
+                    ),
+                  ),
+                  if (mayReact(s)) ReactButton(controller: c, size: 48),
+                ],
               ),
             ],
-          ),
-          footer: [
-            Countdown(
-              controller: c,
-              deadline: lot?.endsAt,
-              builder: (context, left) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: spaced(_actions(context, s, left), 8),
-              ),
-            ),
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: ActionButton.plain(
-                    'More controls',
-                    onPressed: () =>
-                        push(context, ControlsScreen(controller: c)),
+            children: [
+              if (isDesktop)
+                const Text(
+                  'Space pause or resume · Enter put up or sold · U unsold',
+                  style: muted,
+                ),
+              if (c.problem != null)
+                const Callout(
+                  'Connection lost',
+                  'Trying again. What you see may be out of date.',
+                ),
+              if (s.practice)
+                const Callout(
+                  'Practice run',
+                  'Nothing here counts. End it from More controls.',
+                ),
+              if (waiting > 0)
+                CardBox(
+                  colour: AppColors.warningContainer,
+                  onTap: () => push(context, TeamsScreen(controller: c)),
+                  child: Text(
+                    '$waiting waiting to join. Tap to review.',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                if (mayReact(s)) ReactButton(controller: c, size: 48),
-              ],
-            ),
-          ],
-          children: [
-            if (c.problem != null)
-              const Callout(
-                'Connection lost',
-                'Trying again. What you see may be out of date.',
-              ),
-            if (s.practice)
-              const Callout(
-                'Practice run',
-                'Nothing here counts. End it from More controls.',
-              ),
-            if (waiting > 0)
-              CardBox(
-                colour: AppColors.warningContainer,
-                onTap: () => push(context, TeamsScreen(controller: c)),
-                child: Text(
-                  '$waiting waiting to join. Tap to review.',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+              if (s.breakEndsAt != null)
+                BreakCard(controller: c, until: s.breakEndsAt!),
+              if (lot != null) ...[
+                PlayerCard(
+                  snapshot: s,
+                  player: s.onBlock!,
+                  onTap: () => push(
+                    context,
+                    PlayerProfileScreen(controller: c, playerId: lot.player),
+                  ),
                 ),
-              ),
-            if (s.breakEndsAt != null)
-              BreakCard(controller: c, until: s.breakEndsAt!),
-            if (lot != null) ...[
-              PlayerCard(
-                snapshot: s,
-                player: s.onBlock!,
-                onTap: () => push(
-                  context,
-                  PlayerProfileScreen(controller: c, playerId: lot.player),
-                ),
-              ),
-              PriceCard(controller: c, snapshot: s),
-              ..._rtm(context, s, lot),
-              if (lot.bids.isNotEmpty) ...[
-                const Heading('Bids'),
-                BidList(snapshot: s, lot: lot),
-              ],
-            ] else
-              ..._between(context, s),
-          ],
+                PriceCard(controller: c, snapshot: s),
+                ..._rtm(context, s, lot),
+                if (lot.bids.isNotEmpty) ...[
+                  const Heading('Bids'),
+                  BidList(snapshot: s, lot: lot),
+                ],
+              ] else
+                ..._between(context, s),
+            ],
+          ),
         ),
       );
     },
   );
+
+  /// Space pauses or resumes, Enter does the main thing, U is unsold.
+  Map<LogicalKeyboardKey, VoidCallback> _keys(
+    BuildContext context,
+    Snapshot s,
+  ) {
+    final lot = s.openLot;
+    final leader = s.team(lot?.leader);
+    return {
+      LogicalKeyboardKey.space: () =>
+          act(context, c, s.paused ? 'resume_auction' : 'pause_auction'),
+      if (!s.paused) ...{
+        LogicalKeyboardKey.enter: () {
+          if (lot == null) {
+            if (s.queue.isNotEmpty) act(context, c, 'open_lot');
+          } else if (leader != null &&
+              (lot.status == 'open' || lot.status == 'rtm_done')) {
+            _confirmSale(context, s, lot, leader);
+          }
+        },
+        if (lot != null && lot.status == 'open')
+          LogicalKeyboardKey.keyU: () => _unsold(context, lot),
+      },
+    };
+  }
 
   /// The buttons for the moment: what the auctioneer most likely does next.
   List<Widget> _actions(BuildContext context, Snapshot s, Duration? left) {
@@ -190,21 +226,7 @@ class ConsoleScreen extends StatelessWidget {
           );
     final unsold = ActionButton.plain(
       'Unsold',
-      onPressed: () async {
-        Cues.instance.tap();
-        if (lot.hasLeader &&
-            !await confirm(
-              context,
-              'Mark unsold?',
-              'This player has a bid. It will not count.',
-              'Mark unsold',
-            )) {
-          return;
-        }
-        if (context.mounted) {
-          await act(context, c, 'mark_unsold', {'lot': lot.id});
-        }
-      },
+      onPressed: () => _unsold(context, lot),
     );
     final hold = ActionButton.plain(
       'Hold',
@@ -254,6 +276,20 @@ class ConsoleScreen extends StatelessWidget {
         ),
       ]),
     ];
+  }
+
+  Future<void> _unsold(BuildContext context, Lot lot) async {
+    Cues.instance.tap();
+    if (lot.hasLeader &&
+        !await confirm(
+          context,
+          'Mark unsold?',
+          'This player has a bid. It will not count.',
+          'Mark unsold',
+        )) {
+      return;
+    }
+    if (context.mounted) await act(context, c, 'mark_unsold', {'lot': lot.id});
   }
 
   Future<void> _confirmSale(

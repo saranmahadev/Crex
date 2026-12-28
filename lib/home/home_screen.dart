@@ -12,6 +12,7 @@ import '../auction/screens/entry_screens.dart';
 import '../auction/screens/room_screen.dart';
 import '../auth/auth_repository.dart';
 import '../design/app_colors.dart';
+import '../platform/kind.dart';
 import '../design/auction_ui.dart';
 
 /// Signed-in home: the reader's auctions and how to start or join one.
@@ -103,7 +104,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Asked once, when it first means something.
   Future<void> _askToRemind() async {
     final reminders = Reminders.instance;
-    if (await reminders.asked || !mounted) return;
+    // A computer does not schedule reminders.
+    if (isDesktop || await reminders.asked || !mounted) return;
     final allow = await showSheet<bool>(
       context,
       (sheet, _) => [

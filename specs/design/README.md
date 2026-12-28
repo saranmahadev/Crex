@@ -16,3 +16,5 @@
 The files are design canvas sources: read them for layout, colours and copy. Names and prices are sample data.
 
 `auction/` holds the auction screens: rooms, rules, players, import, live bidding, controls and results. Its `canvas.json` groups them in rows.
+
+`v1.0/` holds the 1.0 changes: the players tab, planning, Boost, reactions, the Excel export and the Windows layouts. Where a frame differs from `specs/features/v1.md`, the spec is right.
