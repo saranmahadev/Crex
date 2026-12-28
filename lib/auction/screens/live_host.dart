@@ -16,6 +16,7 @@ import 'block.dart';
 import 'common.dart';
 import 'lobby.dart';
 import 'players.dart';
+import 'reactions.dart';
 import 'results.dart';
 import 'rules.dart';
 
@@ -33,79 +34,91 @@ class ConsoleScreen extends StatelessWidget {
       final s = c.snapshot!;
       final lot = s.openLot;
       final waiting = s.members.where((m) => m.status == 'waiting').length;
-      return AppPage(
-        title: s.name,
-        subtitle: [
-          s.practice ? 'Practice run' : 'Auctioneer',
-          if (s.accelerated) 'Accelerated round',
-          if (s.paused) 'Paused',
-        ].join(' · '),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SoundButton(),
-            IconButton(
-              tooltip: 'Results so far',
-              color: AppColors.surface,
-              icon: const Icon(Icons.leaderboard_outlined),
-              onPressed: () => push(context, ResultsScreen(controller: c)),
+      return ReactionLayer(
+        controller: c,
+        child: AppPage(
+          title: s.name,
+          subtitle: [
+            s.practice ? 'Practice run' : 'Auctioneer',
+            if (s.accelerated) 'Accelerated round',
+            if (s.paused) 'Paused',
+          ].join(' · '),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SoundButton(),
+              IconButton(
+                tooltip: 'Results so far',
+                color: AppColors.surface,
+                icon: const Icon(Icons.leaderboard_outlined),
+                onPressed: () => push(context, ResultsScreen(controller: c)),
+              ),
+            ],
+          ),
+          footer: [
+            Countdown(
+              controller: c,
+              deadline: lot?.endsAt,
+              builder: (context, left) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: spaced(_actions(context, s, left), 8),
+              ),
+            ),
+            Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: ActionButton.plain(
+                    'More controls',
+                    onPressed: () =>
+                        push(context, ControlsScreen(controller: c)),
+                  ),
+                ),
+                if (mayReact(s)) ReactButton(controller: c, size: 48),
+              ],
             ),
           ],
+          children: [
+            if (c.problem != null)
+              const Callout(
+                'Connection lost',
+                'Trying again. What you see may be out of date.',
+              ),
+            if (s.practice)
+              const Callout(
+                'Practice run',
+                'Nothing here counts. End it from More controls.',
+              ),
+            if (waiting > 0)
+              CardBox(
+                colour: AppColors.warningContainer,
+                onTap: () => push(context, TeamsScreen(controller: c)),
+                child: Text(
+                  '$waiting waiting to join. Tap to review.',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            if (s.breakEndsAt != null)
+              BreakCard(controller: c, until: s.breakEndsAt!),
+            if (lot != null) ...[
+              PlayerCard(
+                snapshot: s,
+                player: s.onBlock!,
+                onTap: () => push(
+                  context,
+                  PlayerProfileScreen(controller: c, playerId: lot.player),
+                ),
+              ),
+              PriceCard(controller: c, snapshot: s),
+              ..._rtm(context, s, lot),
+              if (lot.bids.isNotEmpty) ...[
+                const Heading('Bids'),
+                BidList(snapshot: s, lot: lot),
+              ],
+            ] else
+              ..._between(context, s),
+          ],
         ),
-        footer: [
-          Countdown(
-            controller: c,
-            deadline: lot?.endsAt,
-            builder: (context, left) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: spaced(_actions(context, s, left), 8),
-            ),
-          ),
-          ActionButton.plain(
-            'More controls',
-            onPressed: () => push(context, ControlsScreen(controller: c)),
-          ),
-        ],
-        children: [
-          if (c.problem != null)
-            const Callout(
-              'Connection lost',
-              'Trying again. What you see may be out of date.',
-            ),
-          if (s.practice)
-            const Callout(
-              'Practice run',
-              'Nothing here counts. End it from More controls.',
-            ),
-          if (waiting > 0)
-            CardBox(
-              colour: AppColors.warningContainer,
-              onTap: () => push(context, TeamsScreen(controller: c)),
-              child: Text(
-                '$waiting waiting to join. Tap to review.',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          if (s.breakEndsAt != null)
-            BreakCard(controller: c, until: s.breakEndsAt!),
-          if (lot != null) ...[
-            PlayerCard(
-              snapshot: s,
-              player: s.onBlock!,
-              onTap: () => push(
-                context,
-                PlayerProfileScreen(controller: c, playerId: lot.player),
-              ),
-            ),
-            PriceCard(controller: c, snapshot: s),
-            ..._rtm(context, s, lot),
-            if (lot.bids.isNotEmpty) ...[
-              const Heading('Bids'),
-              BidList(snapshot: s, lot: lot),
-            ],
-          ] else
-            ..._between(context, s),
-        ],
       );
     },
   );
@@ -583,6 +596,11 @@ class ControlsScreen extends StatelessWidget {
               'Announce a message',
               'Shown on every phone',
               () => _announce(context),
+            ),
+            item(
+              'Reactions',
+              'Who can react',
+              () => push(context, ReactionSettingsScreen(controller: c)),
             ),
           ]),
           const Heading('Manage'),

@@ -162,4 +162,16 @@ void main() {
     await open(tester, snapshot);
     expect(find.byTooltip('Send a reaction'), findsNothing);
   });
+
+  testWidgets('EMOJI-5 the auctioneer switches reactions and pauses a team', (
+    tester,
+  ) async {
+    await open(tester, live(as: 'host'));
+    await tap(tester, 'More controls');
+    await tap(tester, 'Reactions');
+    await tap(tester, 'Watchers can react');
+    expect(only('set_reactions'), containsPair('watchers', true));
+    await tap(tester, 'Rao Royals');
+    expect(only('quiet_team'), {'room': 'r1', 'team': 't2', 'quiet': true});
+  });
 }
