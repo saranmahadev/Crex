@@ -89,6 +89,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+          # Copies under names that never change, so the website can link to
+          # releases/latest/download/<name>.
+          cp "dist/crex-$version-arm64.apk" dist/crex-android.apk
+          cp "dist/crex-$version-older-phones.apk" dist/crex-android-older-phones.apk
+          cp "dist/crex-$version-windows-setup.exe" dist/crex-windows-setup.exe
+          cp "dist/crex-$version-windows.zip" dist/crex-windows.zip
           awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
           flags=()
           case "$version" in *-*) flags+=(--prerelease) ;; esac

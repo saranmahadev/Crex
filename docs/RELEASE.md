@@ -24,6 +24,8 @@ The backup is encrypted, but anyone signed in to GitHub can download it from a p
 2. Actions, **Release**, Run workflow.
 3. The APKs and Windows files appear under Releases. A version with a hyphen is marked as a pre-release.
 
+Each file is also added under a fixed name (`crex-android.apk`, `crex-android-older-phones.apk`, `crex-windows-setup.exe`, `crex-windows.zip`). The website links to `releases/latest/download/<name>`, so keep these names. GitHub does not count a pre-release as latest.
+
 ## A Windows test copy
 Change the text in `.github/windows-test` on a `claude/` branch and push. The **Windows build** run has the installer and zip as `crex-windows`, kept for 7 days. It does not publish anything.
 
