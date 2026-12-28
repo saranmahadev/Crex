@@ -1,6 +1,6 @@
 # Web site
 
-`site/` is a static site on Cloudflare Pages. It holds the password reset page. Add new pages under `site/public/`.
+`site/` is a static site on Cloudflare Pages. It holds the home page, with the downloads, and the password reset page. Add new pages under `site/public/`. The download buttons use the fixed file names in `docs/RELEASE.md`.
 
 ## Deploys
 `.github/workflows/deploy-site.yml` tests, builds and deploys when a change to the site reaches `master`. It can also be run by hand from the Actions tab.
