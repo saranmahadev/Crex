@@ -192,27 +192,30 @@ class _ReactionLayerState extends State<ReactionLayer> {
           right: 12.0 + (id % 3) * 68,
           bottom: 190.0 + (id % 4) * 56,
           child: IgnorePointer(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _face(r.emoji, 56),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: const ShapeDecoration(
-                    color: AppColors.primary,
-                    shape: StadiumBorder(),
-                  ),
-                  child: Text(
-                    r.name,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surface,
-                      decoration: TextDecoration.none,
+            // Above the page, so it needs its own theme text style.
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _face(r.emoji, 56),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    decoration: const ShapeDecoration(
+                      color: AppColors.primary,
+                      shape: StadiumBorder(),
+                    ),
+                    child: Text(
+                      r.name,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.surface,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

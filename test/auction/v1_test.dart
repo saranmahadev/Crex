@@ -137,6 +137,14 @@ void main() {
     repo.reacting.add(const Reaction('fire', 'Rao Royals'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.bySemanticsLabel('Bidding war'), findsOneWidget);
+    final label = find.descendant(
+      of: find.byType(IgnorePointer),
+      matching: find.text('Rao Royals'),
+    );
+    expect(
+      DefaultTextStyle.of(tester.element(label.last)).style.fontFamily,
+      'Inter',
+    );
     await tester.pump(const Duration(seconds: 4));
     expect(find.bySemanticsLabel('Bidding war'), findsNothing);
   });
