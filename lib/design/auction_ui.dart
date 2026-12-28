@@ -93,6 +93,68 @@ class CpAmount extends StatelessWidget {
   );
 }
 
+/// A square button with an icon, and a count when there is one.
+class SquareButton extends StatelessWidget {
+  const SquareButton({
+    super.key,
+    required this.label,
+    required this.child,
+    required this.onPressed,
+    this.badge,
+    this.size = 48,
+    this.colour = AppColors.surface,
+    this.ink = AppColors.primary,
+  });
+
+  /// Read out, and shown on long press or hover.
+  final String label;
+  final Widget child;
+  final VoidCallback? onPressed;
+  final int? badge;
+  final double size;
+  final Color colour;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = SizedBox.square(
+      dimension: size,
+      child: Material(
+        color: colour,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: colour == AppColors.surface
+              ? const BorderSide(color: AppColors.outline)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(14),
+          child: IconTheme(
+            data: IconThemeData(color: ink, size: 22),
+            child: Center(child: child),
+          ),
+        ),
+      ),
+    );
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: (badge ?? 0) == 0
+            ? button
+            : Badge(
+                label: Text('$badge'),
+                backgroundColor: AppColors.primary,
+                textColor: AppColors.accent,
+                child: button,
+              ),
+      ),
+    );
+  }
+}
+
 /// Dark header, scrolling body and actions pinned to the bottom.
 class AppPage extends StatelessWidget {
   const AppPage({

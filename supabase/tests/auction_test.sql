@@ -212,7 +212,7 @@ select pg_temp.ok((pg_temp.snap(:'room') -> 'lot' ->> 'ends_at')::timestamptz > 
 -- SALE-3..6
 select pg_temp.act(2);
 select pg_temp.fails(format('select public.place_bid(%L, %L, 1, null)', :'room', :'lot'), 'stale_price', 'SALE-4 low');
-select pg_temp.fails(format('select public.place_bid(%L, %L, 30000000)', :'room', :'lot'), 'stale_price', 'SALE-11 jump off');
+select pg_temp.fails(format('select public.place_bid(%L, %L, 21000000)', :'room', :'lot'), 'bad_step', 'SALE-11 odd amount');
 select pg_temp.fails(format('select public.place_bid(%L, %L, 20000000, %L)', :'room', :'lot', :'rr'), '42501', 'bids only for own team');
 select public.place_bid(:'room', :'lot', 20000000);
 select pg_temp.fails(format('select public.place_bid(%L, %L, 22000000)', :'room', :'lot'), 'leading', 'SALE-5');

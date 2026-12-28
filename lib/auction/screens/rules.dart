@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../design/app_colors.dart';
 import '../../design/auction_ui.dart';
 import '../../design/widgets.dart';
 import '../data/auction_repository.dart';
@@ -82,7 +83,6 @@ const _groups = <String, List<_Field>>{
     _Field('reserve_on', 'Keep points for the smallest squad', _Kind.toggle),
   ],
   'Bidding and clock': [
-    _Field('jump_bids', 'Jump bids above the next step', _Kind.toggle),
     _Field('confirm_bid', 'Tap twice to confirm a bid', _Kind.toggle),
     _Field(
       'timer_mode',
@@ -150,12 +150,6 @@ const _groups = <String, List<_Field>>{
       help: 'Off means blind bidding.',
     ),
     _Field('show_history', 'Bid history', _Kind.toggle),
-    _Field(
-      'upcoming',
-      'Upcoming players',
-      _Kind.choice,
-      options: {'all': 'All', 'set': 'This set', 'none': 'None'},
-    ),
   ],
 };
 
@@ -603,6 +597,25 @@ class _TemplatesScreenState extends State<TemplatesScreen> {
 }
 
 /// The settings in force, for teams. Changes are announced in the feed.
+/// The one way to the rules, at the top of a team's screens.
+class RulesButton extends StatelessWidget {
+  const RulesButton({super.key, required this.controller});
+
+  final RoomController controller;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Rules',
+    color: AppColors.surface,
+    icon: const Icon(Icons.menu_book_outlined),
+    onPressed: () => Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => RulesViewScreen(controller: controller),
+      ),
+    ),
+  );
+}
+
 class RulesViewScreen extends StatefulWidget {
   const RulesViewScreen({super.key, required this.controller});
 

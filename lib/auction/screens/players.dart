@@ -16,12 +16,38 @@ import '../sheet/player_sheet.dart';
 import 'common.dart';
 import 'import.dart';
 import 'live_host.dart';
+import 'plan.dart';
 import 'results.dart';
 
-/// Filters by name, role, flag, set and status.
-List<Player> filterPlayers(Snapshot s, String query, String filter) {
+/// What to show from the pool and in what order. Empty sets mean everything.
+class PlayerFilter {
+  final Set<String> roles = {};
+  final Set<String> statuses = {};
+  final Set<String> categories = {};
+  final Set<String> bands = {};
+
+  /// 'given' keeps the order the server sent.
+  String sort = 'given';
+
+  int get count =>
+      roles.length + statuses.length + categories.length + bands.length;
+
+  void clear() {
+    roles.clear();
+    statuses.clear();
+    categories.clear();
+    bands.clear();
+    sort = 'given';
+  }
+}
+
+/// The players matching the search and the filter. Within one group any choice
+/// will do; across groups all of them must.
+List<Player> filterPlayers(Snapshot s, String query, PlayerFilter filter) {
   final q = query.trim().toLowerCase();
-  return s.players.where((p) {
+  bool any(Set<String> chosen, bool Function(String) has) =>
+      chosen.isEmpty || chosen.any(has);
+  final shown = s.players.where((p) {
     final matches =
         q.isEmpty ||
         [
@@ -30,16 +56,50 @@ List<Player> filterPlayers(Snapshot s, String query, String filter) {
           s.set(p.set)?.name ?? '',
           p.previousTeam ?? '',
         ].any((v) => v.toLowerCase().contains(q));
-    final kept = switch (filter) {
-      'all' => true,
-      'starred' => s.plans[p.id]?.starred ?? false,
-      'marquee' => p.marquee,
-      'foreign' => p.overseas,
-      'u19' => p.u19,
-      _ => p.status == filter,
-    };
-    return matches && kept;
+    return matches &&
+        any(filter.roles, (r) => p.role == r) &&
+        any(
+          filter.statuses,
+          (v) => v == 'yours'
+              ? p.team != null && p.team == s.myTeamId
+              : p.status == v,
+        ) &&
+        any(
+          filter.categories,
+          (v) => switch (v) {
+            'marquee' => p.marquee,
+            'foreign' => p.overseas,
+            'u19' => p.u19,
+            'uncapped' => !p.capped,
+            _ => s.plans[p.id]?.planned ?? false,
+          },
+        ) &&
+        any(
+          filter.bands,
+          (v) => switch (v) {
+            'low' => p.basePrice < 5000000,
+            'mid' => p.basePrice >= 5000000 && p.basePrice <= crore,
+            _ => p.basePrice > crore,
+          },
+        );
   }).toList();
+  int byName(Player a, Player b) =>
+      a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  switch (filter.sort) {
+    case 'name':
+      shown.sort(byName);
+    case 'price':
+      shown.sort((a, b) {
+        final d = b.basePrice.compareTo(a.basePrice);
+        return d != 0 ? d : byName(a, b);
+      });
+    case 'role':
+      shown.sort((a, b) {
+        final d = a.roleName.compareTo(b.roleName);
+        return d != 0 ? d : byName(a, b);
+      });
+  }
+  return shown;
 }
 
 const statusNames = {
@@ -57,18 +117,99 @@ Widget statusTag(Player p) => switch (p.status) {
   _ => Tag(statusNames[p.status] ?? p.status),
 };
 
-/// Search and filter above a list of players.
+/// The filters, in a sheet so each choice is easy to see.
+Future<void> _showFilters(
+  BuildContext context,
+  Snapshot s,
+  PlayerFilter filter,
+  String query,
+  VoidCallback changed,
+) => showSheet<void>(context, (sheet, setState) {
+  void apply(VoidCallback change) {
+    setState(change);
+    changed();
+  }
+
+  Widget group(String title, Set<String> chosen, Map<String, String> options) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 6,
+        children: [
+          Heading(title),
+          Chips(
+            options: options,
+            selected: chosen,
+            onTap: (v) => apply(
+              () => chosen.contains(v) ? chosen.remove(v) : chosen.add(v),
+            ),
+          ),
+        ],
+      );
+
+  final shown = filterPlayers(s, query, filter).length;
+  return [
+    Row(
+      children: [
+        Expanded(child: Text('Filters', style: display(22))),
+        TextButton(
+          onPressed: () => apply(filter.clear),
+          child: const Text('Reset'),
+        ),
+      ],
+    ),
+    group('Role', filter.roles, roles),
+    group('Status', filter.statuses, {
+      'waiting': 'Waiting',
+      'sold': 'Sold',
+      'unsold': 'Unsold',
+      if (s.myTeamId != null) 'yours': 'Yours',
+    }),
+    group('Category', filter.categories, {
+      'marquee': 'Marquee',
+      'foreign': 'Foreign',
+      'u19': 'U19',
+      'uncapped': 'Uncapped',
+      if (s.canBid || s.watcher) 'planned': 'In my plan',
+    }),
+    group('Base price', filter.bands, const {
+      'low': 'Under 50 L',
+      'mid': '50 L to 1 Cr',
+      'high': 'Over 1 Cr',
+    }),
+    const Heading('Sort by'),
+    Chips(
+      options: {
+        'given': s.auctioneer ? 'Running order' : 'A to Z',
+        if (s.auctioneer) 'name': 'A to Z',
+        'price': 'Base price',
+        'role': 'Role',
+      },
+      selected: {filter.sort},
+      onTap: (v) => apply(() => filter.sort = v),
+    ),
+    ActionButton(
+      'Show ${plural(shown, 'player')}',
+      onPressed: () => Navigator.pop(sheet),
+    ),
+  ];
+});
+
+/// Search, filters and the list of players.
 class PlayerList extends StatefulWidget {
   const PlayerList({
     super.key,
     required this.snapshot,
     required this.row,
     this.header = const [],
+    this.actions = const [],
   });
 
   final Snapshot snapshot;
   final Widget Function(Player) row;
   final List<Widget> header;
+
+  /// Buttons beside the search box, before the filter button.
+  final List<Widget> actions;
 
   @override
   State<PlayerList> createState() => _PlayerListState();
@@ -76,7 +217,7 @@ class PlayerList extends StatefulWidget {
 
 class _PlayerListState extends State<PlayerList> {
   String _query = '';
-  String _filter = 'all';
+  final _filter = PlayerFilter();
 
   @override
   Widget build(BuildContext context) {
@@ -84,27 +225,33 @@ class _PlayerListState extends State<PlayerList> {
     final shown = filterPlayers(s, _query, _filter);
     final head = spaced([
       ...widget.header,
-      TextField(
-        key: const Key('search'),
-        onChanged: (v) => setState(() => _query = v),
-        decoration: const InputDecoration(
-          hintText: 'Search name, role or set',
-          prefixIcon: Icon(Icons.search),
-        ),
-      ),
-      Chips(
-        options: {
-          'all': 'All ${s.players.length}',
-          if (s.canBid || s.watcher) 'starred': 'Starred',
-          'waiting': 'Waiting',
-          'sold': 'Sold',
-          'unsold': 'Unsold',
-          'marquee': 'Marquee',
-          'foreign': 'Foreign',
-          'u19': 'U19',
-        },
-        selected: {_filter},
-        onTap: (v) => setState(() => _filter = v),
+      Row(
+        spacing: 8,
+        children: [
+          Expanded(
+            child: TextField(
+              key: const Key('search'),
+              onChanged: (v) => setState(() => _query = v),
+              decoration: InputDecoration(
+                hintText: 'Search ${plural(s.players.length, 'player')}',
+                prefixIcon: const Icon(Icons.search),
+              ),
+            ),
+          ),
+          ...widget.actions,
+          SquareButton(
+            label: 'Filters',
+            badge: _filter.count,
+            onPressed: () => _showFilters(
+              context,
+              s,
+              _filter,
+              _query,
+              () => setState(() {}),
+            ),
+            child: const Icon(Icons.filter_list),
+          ),
+        ],
       ),
       if (shown.isEmpty)
         EmptyState(
@@ -668,182 +815,18 @@ class PlayerProfileScreen extends StatelessWidget {
                   .toList(),
             ),
           ],
-          if (s.canBid) ...[
-            const Heading('Private to your team'),
-            _PlanEditor(controller: controller, player: p.id, plan: plan),
-          ] else if (s.watcher && plan != null) ...[
-            const Heading('Your team\'s plan'),
-            ListCard([
-              if (plan.target != null)
-                RowItem(
-                  title: 'Target price',
-                  trailing: CpAmount(plan.target!),
-                ),
-              if (plan.note != null) RowItem(title: plan.note!),
-              if (plan.starred) const RowItem(title: 'Starred'),
-            ]),
+          if ((s.canBid || s.watcher) && plan != null) ...[
+            Heading(s.watcher ? 'Your team\'s plan' : 'Your plan'),
+            PlanSummary(snapshot: s, plan: plan),
           ],
-        ],
-      );
-    },
-  );
-}
-
-class _PlanEditor extends StatefulWidget {
-  const _PlanEditor({
-    required this.controller,
-    required this.player,
-    required this.plan,
-  });
-
-  final RoomController controller;
-  final String player;
-  final PlayerPlan? plan;
-
-  @override
-  State<_PlanEditor> createState() => _PlanEditorState();
-}
-
-class _PlanEditorState extends State<_PlanEditor> {
-  late final _target = moneyController(widget.plan?.target);
-  late final _note = TextEditingController(text: widget.plan?.note);
-  late bool _starred = widget.plan?.starred ?? false;
-
-  @override
-  void dispose() {
-    _target.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final target = _target.text.trim().isEmpty ? null : parseCp(_target.text);
-    if (_target.text.trim().isNotEmpty && (target == null || target < 1)) {
-      toast(context, 'Enter the target as an amount.');
-      return;
-    }
-    if (await act(context, widget.controller, 'set_plan', {
-          'player': widget.player,
-          'starred': _starred,
-          'target': target,
-          'note': _note.text,
-        }) &&
-        mounted) {
-      toast(context, 'Saved');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: spaced([
-      CardBox(
-        padding: 0,
-        child: SwitchListTile(
-          title: const Text('Star this player'),
-          subtitle: const Text(
-            'You get an alert when they come up.',
-            style: muted,
-          ),
-          value: _starred,
-          onChanged: (v) {
-            setState(() => _starred = v);
-            unawaited(_save());
-          },
-        ),
-      ),
-      MoneyField(label: 'Target price', controller: _target),
-      LabeledField(label: 'Note', controller: _note),
-      ActionButton('Save plan', onPressed: _save),
-    ]),
-  );
-}
-
-/// The team's starred players and what they add up to.
-class WatchlistScreen extends StatelessWidget {
-  const WatchlistScreen({super.key, required this.controller});
-
-  final RoomController controller;
-
-  @override
-  Widget build(BuildContext context) => RoomView(
-    controller,
-    builder: (context, s) {
-      final planned = s.players
-          .where((p) => s.plans[p.id]?.starred ?? s.plans[p.id]?.target != null)
-          .toList();
-      final live = planned.where((p) => p.status != 'sold').toList();
-      final targets = live.fold(
-        0,
-        (sum, p) => sum + (s.plans[p.id]?.target ?? 0),
-      );
-      final purse = s.myTeam?.purse ?? 0;
-      final squad = s.myTeamId == null ? 0 : s.squad(s.myTeamId!).length;
-      final places = (s.rules.number('squad_min') - squad).clamp(0, 1000);
-      return AppPage(
-        title: 'My plan',
-        subtitle: 'Only your team sees this',
-        children: [
-          CardBox(
-            colour: AppColors.primary,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Left after all targets',
-                  style: TextStyle(color: AppColors.onDarkMuted),
-                ),
-                Text(
-                  formatCp(purse - targets),
-                  style: display(34, AppColors.accent),
-                ),
-                Text(
-                  '${formatCp(purse)} purse minus ${formatCp(targets)} of targets',
-                  style: const TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
+          if (s.canBid)
+            ActionButton(
+              plan?.planned ?? false ? 'Edit plan' : 'Add to my plan',
+              onPressed: () => push(
+                context,
+                PlanPlayerScreen(controller: controller, playerId: p.id),
+              ),
             ),
-          ),
-          StatRow([
-            ('Still to watch', '${live.length}'),
-            ('Places to minimum', '$places'),
-          ]),
-          if (targets > purse)
-            const Callout.bad(
-              'Over your purse',
-              'Your targets add up to more than you have.',
-            ),
-          if (planned.isEmpty)
-            const EmptyState(
-              '★',
-              'No starred players yet',
-              'Open a player and star them or set a target price.',
-            ),
-          if (planned.isNotEmpty)
-            ListCard([
-              for (final p in planned)
-                RowItem(
-                  lead: Avatar(p.initials, photo: p.photoUrl),
-                  title: p.name,
-                  subtitle: [
-                    p.roleName,
-                    statusNames[p.status]!,
-                    ?s.plans[p.id]?.note,
-                  ].join(' · '),
-                  trailing: p.status == 'sold' && p.team != s.myTeamId
-                      ? const Tag.bad('Missed')
-                      : s.plans[p.id]?.target == null
-                      ? null
-                      : CpAmount(s.plans[p.id]!.target!, size: 14),
-                  onTap: () => push(
-                    context,
-                    PlayerProfileScreen(controller: controller, playerId: p.id),
-                  ),
-                ),
-            ]),
         ],
       );
     },

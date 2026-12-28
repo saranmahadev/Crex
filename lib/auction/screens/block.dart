@@ -97,7 +97,7 @@ class PriceCard extends StatelessWidget {
     final lot = s.openLot!;
     final leader = s.team(lot.leader)?.name;
     final leading = lot.leader != null && lot.leader == s.myTeamId;
-    return CardBox(
+    final price = CardBox(
       colour: AppColors.primary,
       child: Row(
         children: [
@@ -202,6 +202,20 @@ class PriceCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!lot.boosted) return price;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Callout.good(
+          'BOOST',
+          leading
+              ? 'You jumped to ${formatCp(lot.price ?? 0)}'
+              : '${leader ?? 'A team'} jumped to ${formatCp(lot.price ?? 0)}',
+        ),
+        price,
+      ],
     );
   }
 }

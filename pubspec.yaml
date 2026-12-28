@@ -70,6 +70,7 @@ flutter:
 
   assets:
     - assets/fonts/OFL.txt
+    - assets/emoji/
     - assets/crex-players-template.xlsx
     - assets/sounds/
 

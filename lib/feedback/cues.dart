@@ -45,7 +45,8 @@ enum Cue {
   announce('announce', [(0, Buzz.medium)], 880, shared: true),
   pause('pause', [(0, Buzz.light)], 510, shared: true),
   resume('resume', [(0, Buzz.light)], 510, shared: true),
-  welcome('welcome', [(0, Buzz.medium)], 940);
+  welcome('welcome', [(0, Buzz.medium)], 940),
+  react('react', [], 160, priority: 0, shared: true);
 
   const Cue(
     this.file,
